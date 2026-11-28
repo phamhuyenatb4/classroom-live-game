@@ -300,14 +300,29 @@
     };
 
     const AVATARS = [
-      { id: "boy1", label: "Bé Minh", hair: "#2c1e16", skin: "#ffdbac", shirt: "#3b82f6", accessory: "tie", gender: "boy" },
-      { id: "girl1", label: "Bé Lan", hair: "#3d2314", skin: "#ffe0bd", shirt: "#ec4899", accessory: "bow", gender: "girl" },
-      { id: "boy2", label: "Bé Khang", hair: "#1f2937", skin: "#f1c27d", shirt: "#10b981", accessory: "glasses", gender: "boy" },
-      { id: "girl2", label: "Bé Ngọc", hair: "#4a2c2a", skin: "#ffdbac", shirt: "#f59e0b", accessory: "pigtails", gender: "girl" },
-      { id: "boy3", label: "Bé Nam", hair: "#5c3a21", skin: "#ffdbac", shirt: "#ef4444", accessory: "scarf", gender: "boy" },
-      { id: "girl3", label: "Bé Thảo", hair: "#1e1b4b", skin: "#ffe0bd", shirt: "#8b5cf6", accessory: "glasses", gender: "girl" },
-      { id: "boy4", label: "Bé Tùng", hair: "#3b2f2f", skin: "#f1c27d", shirt: "#06b6d4", accessory: "cap", gender: "boy" },
-      { id: "girl4", label: "Bé Mai", hair: "#6b3e26", skin: "#ffdbac", shirt: "#f43f5e", accessory: "star", gender: "girl" },
+      // 12 Nhân vật Học sinh Anime Chibi dễ thương
+      { id: "boy1", label: "Bé Minh", category: "anime", kind: "human", gender: "boy", hairStyle: "spiky", hair: "#3b271c", hairShine: "#6b4a36", eyeColor: "#2563eb", skin: "#ffe0c2", shirt: "#3b82f6", accessory: "tie" },
+      { id: "girl1", label: "Bé Lan", category: "anime", kind: "human", gender: "girl", hairStyle: "long", hair: "#4a2c1d", hairShine: "#7c4d35", eyeColor: "#d97706", skin: "#ffe4cc", shirt: "#ec4899", accessory: "bow" },
+      { id: "boy2", label: "Bé Khang", category: "anime", kind: "human", gender: "boy", hairStyle: "neat", hair: "#1e293b", hairShine: "#475569", eyeColor: "#059669", skin: "#f7d3ae", shirt: "#10b981", accessory: "glasses" },
+      { id: "girl2", label: "Bé Ngọc", category: "anime", kind: "human", gender: "girl", hairStyle: "twintails", hair: "#5b3228", hairShine: "#8c5344", eyeColor: "#db2777", skin: "#ffe0c2", shirt: "#f59e0b", accessory: "pigtails" },
+      { id: "boy3", label: "Bé Nam", category: "anime", kind: "human", gender: "boy", hairStyle: "swept", hair: "#6b3f24", hairShine: "#9a613c", eyeColor: "#dc2626", skin: "#ffe0c2", shirt: "#ef4444", accessory: "bandaid" },
+      { id: "girl3", label: "Bé Thảo", category: "anime", kind: "human", gender: "girl", hairStyle: "bob", hair: "#2e1f5e", hairShine: "#5b42a8", eyeColor: "#7c3aed", skin: "#ffe6d1", shirt: "#8b5cf6", accessory: "glasses" },
+      { id: "boy4", label: "Bé Tùng", category: "anime", kind: "human", gender: "boy", hairStyle: "spiky", hair: "#332929", hairShine: "#5c4d4d", eyeColor: "#0284c7", skin: "#f7d3ae", shirt: "#06b6d4", accessory: "cap" },
+      { id: "girl4", label: "Bé Mai", category: "anime", kind: "human", gender: "girl", hairStyle: "wavy", hair: "#8a4224", hairShine: "#bd663e", eyeColor: "#e11d48", skin: "#ffe2c6", shirt: "#f43f5e", accessory: "star" },
+      { id: "anime_sakura", label: "Bé Sakura", category: "anime", kind: "human", gender: "girl", hairStyle: "twintails_high", hair: "#f472b6", hairShine: "#fbcfe8", eyeColor: "#ec4899", skin: "#ffebd9", shirt: "#f472b6", accessory: "sakura" },
+      { id: "anime_neko", label: "Bé Miu", category: "anime", kind: "human", gender: "girl", hairStyle: "bob", hair: "#2dd4bf", hairShine: "#99f6e4", eyeColor: "#0d9488", skin: "#ffe8d6", shirt: "#14b8a6", accessory: "cat_ears" },
+      { id: "anime_ken", label: "Bé Ken", category: "anime", kind: "human", gender: "boy", hairStyle: "anime_cool", hair: "#2563eb", hairShine: "#60a5fa", eyeColor: "#f59e0b", skin: "#ffe0c2", shirt: "#1d4ed8", accessory: "headphones" },
+      { id: "anime_luna", label: "Bé Luna", category: "anime", kind: "human", gender: "girl", hairStyle: "long", hair: "#7c3aed", hairShine: "#c4b5fd", eyeColor: "#6366f1", skin: "#ffebd9", shirt: "#6d28d9", accessory: "witch_hat" },
+
+      // 8 Linh vật Hoạt hình / Chibi siêu đáng yêu
+      { id: "pet_cat", label: "Mèo Mochi", category: "pet", kind: "cat", skin: "#fff7ed", furAccent: "#fb923c", eyeColor: "#f59e0b", shirt: "#f97316" },
+      { id: "pet_bunny", label: "Thỏ Bông", category: "pet", kind: "bunny", skin: "#ffffff", furAccent: "#f9a8d4", eyeColor: "#ec4899", shirt: "#f472b6" },
+      { id: "pet_panda", label: "Gấu Trúc", category: "pet", kind: "panda", skin: "#ffffff", furAccent: "#1e293b", eyeColor: "#0f172a", shirt: "#10b981" },
+      { id: "pet_corgi", label: "Cún Corgi", category: "pet", kind: "corgi", skin: "#fbbf24", furAccent: "#ffffff", eyeColor: "#92400e", shirt: "#0ea5e9" },
+      { id: "pet_dino", label: "Khủng Long", category: "pet", kind: "dino", skin: "#4ade80", furAccent: "#fb923c", eyeColor: "#15803d", shirt: "#22c55e" },
+      { id: "pet_unicorn", label: "Kỳ Lân", category: "pet", kind: "unicorn", skin: "#ffffff", furAccent: "#c084fc", eyeColor: "#9333ea", shirt: "#a855f7" },
+      { id: "pet_fox", label: "Cáo Nhí", category: "pet", kind: "fox", skin: "#fb923c", furAccent: "#fff7ed", eyeColor: "#c2410c", shirt: "#0284c7" },
+      { id: "pet_astro", label: "Phi Hành Gia", category: "pet", kind: "astro", skin: "#ffe0c2", furAccent: "#38bdf8", eyeColor: "#2563eb", shirt: "#e2e8f0" },
     ];
 
     const DEFAULT_QUESTION_SETS = [
@@ -449,64 +464,288 @@
       const av = AVATARS.find((a) => a.id === avatarId) || AVATARS[0];
       const dim = size === "sm" ? "w-14 h-16" : "w-20 h-24";
       const bounceClass = status === "correct" ? "animate-bounce" : "";
+      const isPet = av.kind && av.kind !== "human";
+      const eyeColor = av.eyeColor || "#2563eb";
 
-      let hairBack = "";
-      if (av.gender === "girl") {
-        hairBack += `<ellipse cx="50" cy="40" rx="24" ry="22" fill="${av.hair}" />`;
-        if (av.accessory === "pigtails") {
-          hairBack += `
-            <circle cx="24" cy="42" r="9" fill="${av.hair}" />
-            <circle cx="76" cy="42" r="9" fill="${av.hair}" />
-            <circle cx="28" cy="36" r="3" fill="#f43f5e" />
-            <circle cx="72" cy="36" r="3" fill="#f43f5e" />`;
+      // 1. Anime / Chibi Expressive Eyes & Mouth
+      const renderAnimeFace = (eyeY = 44, mouthY = 54, isAnimal = false, animalKind = "") => {
+        let eyes = "";
+        let mouth = "";
+        let sparkles = "";
+
+        if (status === "correct") {
+          eyes = `
+            <path d="M36 ${eyeY + 1} Q41.5 ${eyeY - 6} 47 ${eyeY + 1}" fill="none" stroke="#1e293b" stroke-width="2.6" stroke-linecap="round" />
+            <path d="M53 ${eyeY + 1} Q58.5 ${eyeY - 6} 64 ${eyeY + 1}" fill="none" stroke="#1e293b" stroke-width="2.6" stroke-linecap="round" />`;
+          mouth = `
+            <path d="M44 ${mouthY - 2} Q50 ${mouthY + 6.5} 56 ${mouthY - 2} Z" fill="#ef4444" stroke="#991b1b" stroke-width="1" stroke-linejoin="round" />
+            <ellipse cx="50" cy="${mouthY + 2}" rx="3.2" ry="1.8" fill="#fca5a5" />`;
+          sparkles = `
+            <path d="M23 30 L24.5 26 L26 30 L30 31.5 L26 33 L24.5 37 L23 33 L19 31.5 Z" fill="#facc15" />
+            <path d="M75 28 L76.2 25 L77.4 28 L80.4 29.2 L77.4 30.4 L76.2 33.4 L75 30.4 L72 29.2 Z" fill="#facc15" />`;
+        } else if (status === "wrong") {
+          eyes = `
+            <path d="M37 ${eyeY - 3} L44 ${eyeY} L37 ${eyeY + 3}" fill="none" stroke="#1e293b" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M63 ${eyeY - 3} L56 ${eyeY} L63 ${eyeY + 3}" fill="none" stroke="#1e293b" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />`;
+          mouth = `<path d="M44 ${mouthY + 2} Q47 ${mouthY - 1.5} 50 ${mouthY + 1.5} Q53 ${mouthY - 1.5} 56 ${mouthY + 2}" fill="none" stroke="#991b1b" stroke-width="2" stroke-linecap="round" />`;
+        } else if (status === "timeout") {
+          eyes = `
+            <line x1="37" y1="${eyeY}" x2="46" y2="${eyeY}" stroke="#1e293b" stroke-width="2.4" stroke-linecap="round" />
+            <line x1="54" y1="${eyeY}" x2="63" y2="${eyeY}" stroke="#1e293b" stroke-width="2.4" stroke-linecap="round" />`;
+          mouth = `<circle cx="50" cy="${mouthY + 1}" r="2.6" fill="#fda4af" stroke="#991b1b" stroke-width="1.3" />`;
+        } else {
+          // Big glossy anime chibi eyes!
+          eyes = `
+            <g>
+              <ellipse cx="41.5" cy="${eyeY}" rx="4.4" ry="5.1" fill="#ffffff" />
+              <ellipse cx="41.8" cy="${eyeY + 0.4}" rx="3.4" ry="4.1" fill="${eyeColor}" />
+              <circle cx="41.8" cy="${eyeY + 0.8}" r="2.1" fill="#0f172a" />
+              <circle cx="40.2" cy="${eyeY - 1.6}" r="1.5" fill="#ffffff" />
+              <circle cx="43.2" cy="${eyeY + 2.2}" r="0.8" fill="#ffffff" />
+              <path d="M36.5 ${eyeY - 2.2} Q41.5 ${eyeY - 6.2} 46.5 ${eyeY - 2}" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round" />
+
+              <ellipse cx="58.5" cy="${eyeY}" rx="4.4" ry="5.1" fill="#ffffff" />
+              <ellipse cx="58.2" cy="${eyeY + 0.4}" rx="3.4" ry="4.1" fill="${eyeColor}" />
+              <circle cx="58.2" cy="${eyeY + 0.8}" r="2.1" fill="#0f172a" />
+              <circle cx="56.8" cy="${eyeY - 1.6}" r="1.5" fill="#ffffff" />
+              <circle cx="59.8" cy="${eyeY + 2.2}" r="0.8" fill="#ffffff" />
+              <path d="M53.5 ${eyeY - 2} Q58.5 ${eyeY - 6.2} 63.5 ${eyeY - 2.2}" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round" />
+            </g>`;
+          if (isAnimal && ["cat", "bunny", "corgi", "fox", "panda"].includes(animalKind)) {
+            const noseColor = animalKind === "bunny" ? "#f472b6" : "#334155";
+            mouth = `
+              <ellipse cx="50" cy="${mouthY - 3.5}" rx="2.3" ry="1.6" fill="${noseColor}" />
+              <path d="M45.5 ${mouthY - 0.5} Q47.8 ${mouthY + 2.5} 50 ${mouthY - 0.8} Q52.2 ${mouthY + 2.5} 54.5 ${mouthY - 0.5}" fill="none" stroke="#334155" stroke-width="1.6" stroke-linecap="round" />`;
+          } else {
+            mouth = `<path d="M45.5 ${mouthY - 0.5} Q50 ${mouthY + 3.8} 54.5 ${mouthY - 0.5}" fill="none" stroke="#b91c1c" stroke-width="1.9" stroke-linecap="round" />`;
+          }
         }
+
+        const blush = `
+          <ellipse cx="34.5" cy="${eyeY + 5.5}" rx="3.6" ry="2.1" fill="#fb7185" opacity="0.45" />
+          <ellipse cx="65.5" cy="${eyeY + 5.5}" rx="3.6" ry="2.1" fill="#fb7185" opacity="0.45" />`;
+
+        return `${blush}${eyes}${mouth}${sparkles}`;
+      };
+
+      // 2. Character Head, Hair, Ears, Accessories
+      let backLayer = "";
+      let headLayer = "";
+      let frontLayer = "";
+      let pawColor = av.skin;
+
+      if (!isPet) {
+        // --- ANIME CHIBI HUMAN STUDENT ---
+        const hs = av.hairStyle || (av.gender === "girl" ? "long" : "spiky");
+        if (hs === "long") {
+          backLayer = `<path d="M25 38 C22 22, 34 14, 50 14 C66 14, 78 22, 75 38 L78 72 C70 76, 62 72, 60 66 L40 66 C38 72, 30 76, 22 72 Z" fill="${av.hair}" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round" />`;
+        } else if (hs === "bob") {
+          backLayer = `<path d="M25 40 C24 20, 35 14, 50 14 C65 14, 76 20, 75 40 C76 54, 72 62, 65 62 L35 62 C28 62, 24 54, 25 40 Z" fill="${av.hair}" stroke="#1e293b" stroke-width="1.6" />`;
+        } else if (hs === "wavy") {
+          backLayer = `<path d="M25 38 C24 20, 35 14, 50 14 C65 14, 76 20, 75 38 C79 48, 79 62, 71 67 L29 67 C21 62, 21 48, 25 38 Z" fill="${av.hair}" stroke="#1e293b" stroke-width="1.6" />`;
+        } else if (hs === "twintails") {
+          backLayer = `
+            <path d="M28 40 C27 22, 37 15, 50 15 C63 15, 73 22, 72 40 Z" fill="${av.hair}" stroke="#1e293b" stroke-width="1.5" />
+            <ellipse cx="21" cy="46" rx="8.5" ry="12" fill="${av.hair}" stroke="#1e293b" stroke-width="1.5" />
+            <ellipse cx="79" cy="46" rx="8.5" ry="12" fill="${av.hair}" stroke="#1e293b" stroke-width="1.5" />
+            <circle cx="26" cy="36" r="3.4" fill="#f43f5e" stroke="#ffffff" stroke-width="1" />
+            <circle cx="74" cy="36" r="3.4" fill="#f43f5e" stroke="#ffffff" stroke-width="1" />`;
+        } else if (hs === "twintails_high") {
+          backLayer = `
+            <path d="M28 42 C27 22, 37 15, 50 15 C63 15, 73 22, 72 42 Z" fill="${av.hair}" stroke="#9d174d" stroke-width="1.5" />
+            <path d="M28 29 C14 26, 10 46, 17 62 C24 58, 27 45, 29 36 Z" fill="${av.hair}" stroke="#9d174d" stroke-width="1.5" />
+            <path d="M72 29 C86 26, 90 46, 83 62 C76 58, 73 45, 71 36 Z" fill="${av.hair}" stroke="#9d174d" stroke-width="1.5" />`;
+        } else if (hs === "anime_cool") {
+          backLayer = `<path d="M27 42 C24 22, 36 14, 50 14 C64 14, 76 22, 73 42 L77 35 L72 25 L50 12 L28 25 L23 35 Z" fill="${av.hair}" stroke="#1e293b" stroke-width="1.5" />`;
+        } else {
+          backLayer = `<ellipse cx="50" cy="38" rx="22" ry="21" fill="${av.hair}" stroke="#1e293b" stroke-width="1.5" />`;
+        }
+
+        // Cute anime face shape + ears
+        headLayer = `
+          <circle cx="29.5" cy="45" r="3.8" fill="${av.skin}" stroke="#8c5a3c" stroke-width="1.2" />
+          <circle cx="70.5" cy="45" r="3.8" fill="${av.skin}" stroke="#8c5a3c" stroke-width="1.2" />
+          <path d="M30 41 C30 24, 70 24, 70 41 C70 54, 62 62, 50 62 C38 62, 30 54, 30 41 Z" fill="${av.skin}" stroke="#8c5a3c" stroke-width="1.5" />
+          ${renderAnimeFace(44, 54, false)}
+          ${av.accessory === "bandaid" ? `<rect x="60" y="49" width="7" height="3" rx="1.2" transform="rotate(-14 63 50)" fill="#fde68a" stroke="#d97706" stroke-width="0.7" />` : ""}`;
+
+        // Fluffy layered anime bangs + shine
+        let bangsPath = "";
+        if (av.gender === "girl") {
+          bangsPath = `
+            <path d="M29 42 C28 22, 40 16, 50 16 C60 16, 72 22, 71 42 C67 34, 64 29, 60 35 C58 29, 54 27, 50 35 C46 27, 42 29, 40 35 C36 29, 33 34, 29 42 Z" fill="${av.hair}" stroke="#1e293b" stroke-width="1.4" stroke-linejoin="round" />
+            <path d="M38 24 Q44 21 49 23 M54 23 Q59 21 63 24" fill="none" stroke="${av.hairShine || "#ffffff"}" stroke-width="1.8" stroke-linecap="round" opacity="0.65" />`;
+        } else {
+          bangsPath = `
+            <path d="M29 41 C28 21, 39 15, 50 15 C61 15, 72 21, 71 41 C67 31, 63 28, 59 35 C56 26, 51 27, 48 36 C44 27, 39 28, 36 35 C33 30, 31 35, 29 41 Z" fill="${av.hair}" stroke="#1e293b" stroke-width="1.4" stroke-linejoin="round" />
+            <path d="M47 16 Q50 10 55 13 Q52 15 51 17" fill="${av.hair}" stroke="#1e293b" stroke-width="1.2" stroke-linecap="round" />
+            <path d="M39 23 Q45 20 51 22" fill="none" stroke="${av.hairShine || "#ffffff"}" stroke-width="1.8" stroke-linecap="round" opacity="0.55" />`;
+        }
+
+        // Cute Accessories
+        let acc = "";
+        if (av.accessory === "bow") {
+          acc = `
+            <g transform="translate(63, 22) rotate(12)">
+              <ellipse cx="-5.5" cy="0" rx="5" ry="3.2" fill="#fb7185" stroke="#be123c" stroke-width="1" />
+              <ellipse cx="5.5" cy="0" rx="5" ry="3.2" fill="#fb7185" stroke="#be123c" stroke-width="1" />
+              <circle cx="0" cy="0" r="2.8" fill="#f43f5e" stroke="#be123c" stroke-width="1" />
+            </g>`;
+        } else if (av.accessory === "star") {
+          acc = `<path d="M64 22 L65.8 25.6 L69.8 26.2 L66.9 29 L67.6 33 L64 31.1 L60.4 33 L61.1 29 L58.2 26.2 L62.2 25.6 Z" fill="#facc15" stroke="#ca8a04" stroke-width="1" />`;
+        } else if (av.accessory === "cap") {
+          acc = `
+            <path d="M27 31 C30 15, 70 15, 73 31 Z" fill="#0284c7" stroke="#0c4a6e" stroke-width="1.5" />
+            <path d="M25 31 Q50 26 79 31 Q74 35 25 32 Z" fill="#38bdf8" stroke="#0c4a6e" stroke-width="1.4" />
+            <circle cx="50" cy="23" r="3" fill="#fde047" />`;
+        } else if (av.accessory === "glasses") {
+          acc = `
+            <g stroke="#334155" stroke-width="1.7" fill="rgba(255,255,255,0.22)">
+              <circle cx="41.5" cy="44" r="6.2" />
+              <circle cx="58.5" cy="44" r="6.2" />
+              <line x1="47.7" y1="44" x2="52.3" y2="44" />
+            </g>`;
+        } else if (av.accessory === "sakura") {
+          acc = `
+            <g transform="translate(27, 29)">
+              <circle cx="0" cy="-3.2" r="2.4" fill="#ffffff" stroke="#f472b6" stroke-width="0.7" />
+              <circle cx="3" cy="-1" r="2.4" fill="#ffffff" stroke="#f472b6" stroke-width="0.7" />
+              <circle cx="2" cy="2.6" r="2.4" fill="#ffffff" stroke="#f472b6" stroke-width="0.7" />
+              <circle cx="-2" cy="2.6" r="2.4" fill="#ffffff" stroke="#f472b6" stroke-width="0.7" />
+              <circle cx="-3" cy="-1" r="2.4" fill="#ffffff" stroke="#f472b6" stroke-width="0.7" />
+              <circle cx="0" cy="0" r="1.5" fill="#facc15" />
+            </g>
+            <g transform="translate(73, 29)">
+              <circle cx="0" cy="-3.2" r="2.4" fill="#ffffff" stroke="#f472b6" stroke-width="0.7" />
+              <circle cx="3" cy="-1" r="2.4" fill="#ffffff" stroke="#f472b6" stroke-width="0.7" />
+              <circle cx="2" cy="2.6" r="2.4" fill="#ffffff" stroke="#f472b6" stroke-width="0.7" />
+              <circle cx="-2" cy="2.6" r="2.4" fill="#ffffff" stroke="#f472b6" stroke-width="0.7" />
+              <circle cx="-3" cy="-1" r="2.4" fill="#ffffff" stroke="#f472b6" stroke-width="0.7" />
+              <circle cx="0" cy="0" r="1.5" fill="#facc15" />
+            </g>`;
+        } else if (av.accessory === "cat_ears") {
+          acc = `
+            <path d="M31 24 Q50 15 69 24" fill="none" stroke="#1e293b" stroke-width="2.4" stroke-linecap="round" />
+            <polygon points="31,24 35,10 44,19" fill="#1e293b" stroke="#0f172a" stroke-width="1.2" stroke-linejoin="round" />
+            <polygon points="34,21 36.2,13.5 41.5,19" fill="#f9a8d4" />
+            <polygon points="69,24 65,10 56,19" fill="#1e293b" stroke="#0f172a" stroke-width="1.2" stroke-linejoin="round" />
+            <polygon points="66,21 63.8,13.5 58.5,19" fill="#f9a8d4" />`;
+        } else if (av.accessory === "headphones") {
+          acc = `
+            <path d="M27 42 C25 14, 75 14, 73 42" fill="none" stroke="#f59e0b" stroke-width="3.2" stroke-linecap="round" />
+            <rect x="23" y="38" width="6.5" height="13" rx="3" fill="#f59e0b" stroke="#92400e" stroke-width="1.3" />
+            <rect x="70.5" y="38" width="6.5" height="13" rx="3" fill="#f59e0b" stroke="#92400e" stroke-width="1.3" />`;
+        } else if (av.accessory === "witch_hat") {
+          acc = `
+            <ellipse cx="50" cy="23" rx="26" ry="5" fill="#4c1d95" stroke="#2e1065" stroke-width="1.4" />
+            <path d="M35 22 L49 3 L65 22 Z" fill="#5b21b6" stroke="#2e1065" stroke-width="1.4" stroke-linejoin="round" />
+            <path d="M37 20 Q50 23 63 20" fill="none" stroke="#facc15" stroke-width="2.4" />
+            <circle cx="50" cy="14" r="2.2" fill="#fde047" />`;
+        }
+
+        frontLayer = `${bangsPath}${acc}`;
+      } else if (av.kind === "cat") {
+        // --- MÈO MOCHI CHIBI ---
+        pawColor = "#fff7ed";
+        headLayer = `
+          <polygon points="30,34 32,14 45,25" fill="#fff7ed" stroke="#7c2d12" stroke-width="1.6" stroke-linejoin="round" />
+          <polygon points="33,30 34,18 42,25" fill="#fda4af" />
+          <polygon points="70,34 68,14 55,25" fill="#fb923c" stroke="#7c2d12" stroke-width="1.6" stroke-linejoin="round" />
+          <polygon points="67,30 66,18 58,25" fill="#fda4af" />
+          <ellipse cx="50" cy="44" rx="22" ry="19.5" fill="#fff7ed" stroke="#7c2d12" stroke-width="1.6" />
+          <path d="M51 24.5 C61 24.5, 70 30, 71 39 C64 38, 56 34, 51 24.5 Z" fill="#fb923c" />
+          <path d="M47 25 L47 30 M50 24.5 L50 31 M53 25 L53 30" stroke="#c2410c" stroke-width="1.6" stroke-linecap="round" />
+          <path d="M23 45 L31 46 M24 50 L31 49 M77 45 L69 46 M76 50 L69 49" stroke="#9a3412" stroke-width="1.3" stroke-linecap="round" />
+          ${renderAnimeFace(44, 54, true, "cat")}`;
+      } else if (av.kind === "bunny") {
+        // --- THỎ BÔNG CHIBI ---
+        pawColor = "#ffffff";
+        headLayer = `
+          <ellipse cx="38" cy="17" rx="5.5" ry="14" transform="rotate(-10 38 17)" fill="#ffffff" stroke="#9d174d" stroke-width="1.5" />
+          <ellipse cx="38" cy="18" rx="2.8" ry="9.5" transform="rotate(-10 38 18)" fill="#f9a8d4" />
+          <ellipse cx="62" cy="17" rx="5.5" ry="14" transform="rotate(10 62 17)" fill="#ffffff" stroke="#9d174d" stroke-width="1.5" />
+          <ellipse cx="62" cy="18" rx="2.8" ry="9.5" transform="rotate(10 62 18)" fill="#f9a8d4" />
+          <ellipse cx="50" cy="45" rx="21.5" ry="18.5" fill="#ffffff" stroke="#9d174d" stroke-width="1.6" />
+          <g transform="translate(62, 29) rotate(14)">
+            <ellipse cx="-4" cy="0" rx="4" ry="2.5" fill="#f43f5e" />
+            <ellipse cx="4" cy="0" rx="4" ry="2.5" fill="#f43f5e" />
+            <circle cx="0" cy="0" r="2" fill="#ffe4e6" />
+          </g>
+          ${renderAnimeFace(45, 55, true, "bunny")}`;
+      } else if (av.kind === "panda") {
+        // --- GẤU TRÚC CHIBI ---
+        pawColor = "#1e293b";
+        headLayer = `
+          <circle cx="32" cy="26" r="7.5" fill="#1e293b" />
+          <circle cx="68" cy="26" r="7.5" fill="#1e293b" />
+          <ellipse cx="50" cy="44" rx="22" ry="19.5" fill="#ffffff" stroke="#1e293b" stroke-width="1.6" />
+          <ellipse cx="40.5" cy="44.5" rx="6.5" ry="7.4" transform="rotate(-12 40.5 44.5)" fill="#1e293b" />
+          <ellipse cx="59.5" cy="44.5" rx="6.5" ry="7.4" transform="rotate(12 59.5 44.5)" fill="#1e293b" />
+          ${renderAnimeFace(44, 55, true, "panda")}`;
+      } else if (av.kind === "corgi") {
+        // --- CÚN CORGI CHIBI ---
+        pawColor = "#ffffff";
+        headLayer = `
+          <path d="M29 36 L26 14 L44 26 Z" fill="#f59e0b" stroke="#78350f" stroke-width="1.6" stroke-linejoin="round" />
+          <path d="M31 32 L29 19 L40 27 Z" fill="#fef3c7" />
+          <path d="M71 36 L74 14 L56 26 Z" fill="#f59e0b" stroke="#78350f" stroke-width="1.6" stroke-linejoin="round" />
+          <path d="M69 32 L71 19 L60 27 Z" fill="#fef3c7" />
+          <ellipse cx="50" cy="45" rx="22" ry="19" fill="#fbbf24" stroke="#78350f" stroke-width="1.6" />
+          <path d="M31 49 C33 42, 42 40, 47 45 L50 26 L53 45 C58 40, 67 42, 69 49 C68 58, 60 63, 50 63 C40 63, 32 58, 31 49 Z" fill="#ffffff" />
+          ${renderAnimeFace(44, 54, true, "corgi")}`;
+      } else if (av.kind === "dino") {
+        // --- KHỦNG LONG NHÍ CHIBI ---
+        pawColor = "#4ade80";
+        headLayer = `
+          <path d="M44 25 L48 16 L52 24 L57 17 L60 26 L66 22 L67 31" fill="#fb923c" stroke="#c2410c" stroke-width="1.3" stroke-linejoin="round" />
+          <ellipse cx="50" cy="45" rx="22" ry="19" fill="#4ade80" stroke="#166534" stroke-width="1.6" />
+          <ellipse cx="50" cy="54" rx="14" ry="8" fill="#dcfce7" opacity="0.85" />
+          <circle cx="35" cy="33" r="2.4" fill="#22c55e" />
+          <circle cx="65" cy="34" r="2.8" fill="#22c55e" />
+          ${renderAnimeFace(43, 54, false)}`;
+      } else if (av.kind === "unicorn") {
+        // --- KỲ LÂN PASTEL CHIBI ---
+        pawColor = "#ffffff";
+        headLayer = `
+          <path d="M26 36 C24 22, 34 17, 46 21 C38 26, 33 34, 30 46 Z" fill="#f472b6" stroke="#9d174d" stroke-width="1.2" />
+          <path d="M74 36 C76 22, 66 17, 54 21 C62 26, 67 34, 70 46 Z" fill="#60a5fa" stroke="#1d4ed8" stroke-width="1.2" />
+          <polygon points="31,32 34,15 44,26" fill="#ffffff" stroke="#7e22ce" stroke-width="1.5" stroke-linejoin="round" />
+          <polygon points="33,29 35,19 41,26" fill="#f9a8d4" />
+          <polygon points="69,32 66,15 56,26" fill="#ffffff" stroke="#7e22ce" stroke-width="1.5" stroke-linejoin="round" />
+          <polygon points="67,29 65,19 59,26" fill="#f9a8d4" />
+          <ellipse cx="50" cy="45" rx="21.5" ry="18.5" fill="#ffffff" stroke="#7e22ce" stroke-width="1.6" />
+          <polygon points="46,27 50,7 54,27" fill="#fde047" stroke="#ca8a04" stroke-width="1.4" stroke-linejoin="round" />
+          <line x1="47.5" y1="21" x2="52.5" y2="19" stroke="#f59e0b" stroke-width="1.1" />
+          <line x1="48.5" y1="15" x2="51.5" y2="13.5" stroke="#f59e0b" stroke-width="1.1" />
+          <path d="M36 28 Q45 20 52 29 Q58 21 65 29" fill="#c084fc" stroke="#7e22ce" stroke-width="1.2" />
+          ${renderAnimeFace(45, 55, false)}`;
+      } else if (av.kind === "fox") {
+        // --- CÁO NHÍ CHIBI ---
+        pawColor = "#fb923c";
+        headLayer = `
+          <polygon points="29,36 25,13 44,25" fill="#fb923c" stroke="#9a3412" stroke-width="1.6" stroke-linejoin="round" />
+          <polygon points="27,20 25,13 33,18" fill="#1e293b" />
+          <polygon points="32,31 30,20 40,26" fill="#fff7ed" />
+          <polygon points="71,36 75,13 56,25" fill="#fb923c" stroke="#9a3412" stroke-width="1.6" stroke-linejoin="round" />
+          <polygon points="73,20 75,13 67,18" fill="#1e293b" />
+          <polygon points="68,31 70,20 60,26" fill="#fff7ed" />
+          <ellipse cx="50" cy="45" rx="22" ry="18.5" fill="#fb923c" stroke="#9a3412" stroke-width="1.6" />
+          <path d="M29 48 Q38 45 45 53 Q50 56 55 53 Q62 45 71 48 C68 59, 60 63.5, 50 63.5 C40 63.5, 32 59, 29 48 Z" fill="#fff7ed" />
+          ${renderAnimeFace(44, 54, true, "fox")}`;
+      } else if (av.kind === "astro") {
+        // --- PHI HÀNH GIA NHÍ CHIBI ---
+        pawColor = "#e2e8f0";
+        headLayer = `
+          <line x1="50" y1="18" x2="50" y2="10" stroke="#0284c7" stroke-width="2.2" stroke-linecap="round" />
+          <circle cx="50" cy="9" r="3.2" fill="#facc15" stroke="#ca8a04" stroke-width="1" />
+          <circle cx="50" cy="43" r="24" fill="#f8fafc" stroke="#0284c7" stroke-width="2" />
+          <ellipse cx="50" cy="44" rx="18.5" ry="15.5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5" />
+          <path d="M35 37 C36 27, 64 27, 65 37 C64 51, 58 57, 50 57 C42 57, 36 51, 35 37 Z" fill="${av.skin}" />
+          ${renderAnimeFace(43, 52, false)}
+          <path d="M36 33 Q42 29 48 31" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity="0.8" />`;
       }
 
-      let accessoryHtml = "";
-      if (av.accessory === "bow") {
-        accessoryHtml += `
-          <g transform="translate(62, 23)">
-            <circle cx="0" cy="0" r="4" fill="#f43f5e" />
-            <ellipse cx="-5" cy="-1" rx="4" ry="2.5" fill="#fb7185" />
-            <ellipse cx="5" cy="-1" rx="4" ry="2.5" fill="#fb7185" />
-          </g>`;
-      } else if (av.accessory === "cap") {
-        accessoryHtml += `<path d="M29 31 C33 17, 67 17, 71 31 L76 32 L28 32 Z" fill="#0284c7" />`;
-      }
-
-      let faceHtml = "";
-      if (status === "correct") {
-        faceHtml = `
-          <path d="M39 43 Q43 38 47 43" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round" />
-          <path d="M53 43 Q57 38 61 43" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round" />
-          <path d="M44 50 Q50 57 56 50 Z" fill="#ef4444" />`;
-      } else if (status === "wrong") {
-        faceHtml = `
-          <path d="M40 40 L46 46 M46 40 L40 46" stroke="#1e293b" stroke-width="2" stroke-linecap="round" />
-          <path d="M54 40 L60 46 M60 40 L54 46" stroke="#1e293b" stroke-width="2" stroke-linecap="round" />
-          <path d="M44 54 Q50 49 56 54" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round" />`;
-      } else if (status === "timeout") {
-        faceHtml = `
-          <line x1="39" y1="43" x2="46" y2="43" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round" />
-          <line x1="54" y1="43" x2="61" y2="43" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round" />
-          <circle cx="50" cy="52" r="2.5" fill="#1e293b" />`;
-      } else {
-        faceHtml = `
-          <circle cx="43" cy="43" r="2.8" fill="#1e293b" />
-          <circle cx="57" cy="43" r="2.8" fill="#1e293b" />
-          <circle cx="44" cy="42" r="1" fill="#ffffff" />
-          <circle cx="58" cy="42" r="1" fill="#ffffff" />
-          <path d="M45 51 Q50 55 55 51" fill="none" stroke="#991b1b" stroke-width="2" stroke-linecap="round" />`;
-      }
-
-      const glassesHtml = av.accessory === "glasses"
-        ? `<g stroke="#334155" stroke-width="1.6" fill="none">
-             <circle cx="43" cy="43" r="5.5" />
-             <circle cx="57" cy="43" r="5.5" />
-             <line x1="48.5" y1="43" x2="51.5" y2="43" />
-           </g>`
-        : "";
-
+      // 3. Status Badge
       let badgeHtml = "";
       if (status === "correct") {
         badgeHtml = `<div class="absolute -top-1 -right-1 w-6 h-6 bg-emerald-500 text-white rounded-full flex items-center justify-center text-xs shadow-md ring-2 ring-white animate-bounce"><i class="fa-solid fa-check"></i></div>`;
@@ -520,28 +759,35 @@
         badgeHtml = `<div class="absolute -top-1 -right-1 w-6 h-6 bg-slate-500 text-white rounded-full flex items-center justify-center text-xs shadow-md ring-2 ring-white"><i class="fa-regular fa-clock"></i></div>`;
       }
 
+      // 4. Shirt / Uniform Detail (Red scarf for students, cute collar/bow for pets)
+      const collarHtml = av.kind === "astro"
+        ? `<rect x="42" y="70" width="16" height="7" rx="2.5" fill="#38bdf8" stroke="#0369a1" stroke-width="1" />
+           <circle cx="46" cy="73.5" r="1.4" fill="#facc15" />
+           <circle cx="50" cy="73.5" r="1.4" fill="#ef4444" />
+           <circle cx="54" cy="73.5" r="1.4" fill="#22c55e" />`
+        : `<polygon points="42,67 50,76 58,67" fill="#ffffff" />
+           <path d="M40 67 L50 79 L60 67 L55 69 L50 75 L45 69 Z" fill="#ef4444" />
+           <path d="M48 76 L44 86 L50 83 L56 86 L52 76 Z" fill="#dc2626" />`;
+
       return `
         <div class="relative flex items-end justify-center ${dim} select-none shrink-0">
           <svg viewBox="0 0 100 115" class="w-full h-full drop-shadow-sm transition-transform duration-300 ${bounceClass}">
-            <rect x="24" y="54" width="52" height="32" rx="6" fill="#c08457" stroke="#7c4a21" stroke-width="2.5" />
-            ${hairBack}
-            <path d="M28 84 C28 64, 72 64, 72 84 Z" fill="${av.shirt}" stroke="#1e293b" stroke-width="2" />
-            <polygon points="42,67 50,76 58,67" fill="#ffffff" />
-            <path d="M40 67 L50 79 L60 67 L55 69 L50 75 L45 69 Z" fill="#ef4444" />
-            <path d="M48 76 L44 86 L50 83 L56 86 L52 76 Z" fill="#dc2626" />
-            <circle cx="50" cy="42" r="20" fill="${av.skin}" stroke="#7c4a21" stroke-width="1.5" />
-            <path d="M30 40 C30 22, 70 22, 70 40 C65 30, 58 29, 50 32 C42 29, 35 30, 30 40 Z" fill="${av.hair}" />
-            ${accessoryHtml}
-            ${faceHtml}
-            <ellipse cx="37" cy="48" rx="3" ry="1.8" fill="#fda4af" opacity="0.7" />
-            <ellipse cx="63" cy="48" rx="3" ry="1.8" fill="#fda4af" opacity="0.7" />
-            ${glassesHtml}
+            <!-- School Chair Back -->
+            <rect x="24" y="56" width="52" height="30" rx="6" fill="#c08457" stroke="#7c4a21" stroke-width="2.2" />
+            ${backLayer}
+            <!-- Body / Uniform -->
+            <path d="M28 84 C28 64, 72 64, 72 84 Z" fill="${av.shirt}" stroke="#1e293b" stroke-width="1.8" />
+            ${collarHtml}
+            ${headLayer}
+            ${frontLayer}
+            <!-- School Desk & Open Book -->
             <rect x="10" y="79" width="80" height="10" rx="3" fill="#d99b52" stroke="#854d0e" stroke-width="2" />
             <rect x="16" y="89" width="68" height="22" rx="2" fill="#b87b35" stroke="#854d0e" stroke-width="2" />
             <path d="M35 79 L48 76 L50 85 L35 86 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="1" />
             <path d="M65 79 L52 76 L50 85 L65 86 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="1" />
-            <circle cx="33" cy="81" r="4" fill="${av.skin}" stroke="#7c4a21" stroke-width="1" />
-            <circle cx="67" cy="81" r="4" fill="${av.skin}" stroke="#7c4a21" stroke-width="1" />
+            <!-- Hands / Paws on Desk -->
+            <circle cx="33" cy="81" r="4.2" fill="${pawColor}" stroke="#7c4a21" stroke-width="1.2" />
+            <circle cx="67" cy="81" r="4.2" fill="${pawColor}" stroke="#7c4a21" stroke-width="1.2" />
           </svg>
           ${badgeHtml}
         </div>`;
@@ -1253,6 +1499,7 @@
       studentName: "",
       studentClass: "4A",
       studentAvatar: "boy1",
+      studentAvatarFilter: "all",
       studentSubmitting: false,
       lastRenderedStudentQKey: "",
       lastPlayedFeedbackKey: "",
@@ -2464,8 +2711,9 @@
     // --- VIEW 1: HOME ---
     function renderHomeView(root) {
       const theme = THEMES[state.themeId] || THEMES.classroom;
-      const previewAvatars = AVATARS.slice(0, 5)
-        .map((av, i) => renderStudentAvatarSVG(av.id, i === 0 || i === 2 ? "correct" : i === 1 ? "answered" : "idle", "sm"))
+      const previewIds = ["boy1", "anime_sakura", "pet_cat", "anime_ken", "pet_bunny", "pet_dino"];
+      const previewAvatars = previewIds
+        .map((id, i) => renderStudentAvatarSVG(id, i === 0 || i === 2 || i === 5 ? "correct" : i === 3 ? "answered" : "idle", "sm"))
         .join("");
 
       const offlineNotice = !hasFirebaseConfig
@@ -2562,6 +2810,11 @@
                 <div class="mt-3 flex flex-wrap gap-2 text-xs text-slate-500 font-bold">
                   <span class="bg-slate-100 px-2.5 py-1 rounded-lg">Điểm gốc: ${q.settings?.basePoints ?? 500}</span>
                   <span class="bg-slate-100 px-2.5 py-1 rounded-lg">Thưởng nhanh: +${q.settings?.speedBonus ?? 500}</span>
+                  ${
+                    (q.questions || []).some((item) => item.type === "matching")
+                      ? `<span class="bg-sky-100 text-sky-800 px-2.5 py-1 rounded-lg border border-sky-200"><i class="fa-solid fa-link mr-1"></i>${(q.questions || []).filter((item) => item.type === "matching").length} câu nối</span>`
+                      : ""
+                  }
                 </div>
               </div>
               <div class="space-y-2.5 pt-3 border-t border-slate-100">
@@ -3071,6 +3324,66 @@
                     })
                     .join("")}
                 </div>
+
+                <!-- Xem trước trực quan giao diện nối cột giống màn hình học sinh -->
+                <div class="mt-3 p-3.5 rounded-2xl bg-sky-50/70 border border-sky-200">
+                  <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-dashed border-sky-200 text-xs">
+                    <span class="font-extrabold text-sky-800">
+                      <i class="fa-solid fa-eye mr-1"></i>Xem trước đáp án nối màu sắc (khi chơi Cột B sẽ tự động xáo trộn):
+                    </span>
+                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-600 font-bold text-[11px]">
+                      <i class="fa-solid fa-rotate-right text-sky-500"></i> Nối lại câu này
+                    </span>
+                  </div>
+                  <div id="ed-matching-preview-${idx}" data-matching-board="1" data-pairs-json="${escapeHtml(JSON.stringify(Object.fromEntries(displayPairs.map((_, pi) => [pi, pi]))))}" class="relative mt-3">
+                    <svg data-matching-svg="1" class="absolute inset-0 w-full h-full pointer-events-none z-20" style="overflow:visible;"></svg>
+                    <div class="grid grid-cols-2 gap-10 sm:gap-16 relative z-10 items-start">
+                      <div class="space-y-2.5">
+                        <div class="py-1.5 rounded-xl bg-sky-100 border border-sky-200 text-sky-900 font-black text-xs text-center">CỘT A</div>
+                        ${displayPairs
+                          .map((pair, pIdx) => {
+                            const pal = MATCH_COLORS[pIdx % MATCH_COLORS.length];
+                            const letter = String.fromCharCode(97 + pIdx);
+                            const thumb = pair.leftImage
+                              ? isImageSource(pair.leftImage)
+                                ? `<div class="w-11 h-10 rounded-lg bg-white border border-slate-200 p-0.5 flex items-center justify-center shrink-0"><img src="${escapeHtml(pair.leftImage)}" onload="window.dispatchEvent(new Event('resize'))" alt="" class="max-w-full max-h-full object-contain" /></div>`
+                                : `<div class="w-11 h-10 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-2xl shrink-0">${escapeHtml(pair.leftImage)}</div>`
+                              : "";
+                            return `
+                              <div class="relative flex items-center gap-2 p-2.5 rounded-xl border-2 shadow-sm min-h-[54px]" style="border-color:${pal.border};background:${pal.bg};">
+                                <span class="w-5 h-5 rounded-full bg-slate-600 text-white text-[10px] flex items-center justify-center absolute -top-2 right-2 z-30"><i class="fa-solid fa-xmark"></i></span>
+                                ${thumb}
+                                <div class="text-xs sm:text-sm font-extrabold text-slate-800 leading-snug break-words">
+                                  <span class="font-black text-sky-700 mr-1">${letter})</span><span id="ed-match-prev-left-${idx}-${pIdx}">${escapeHtml(pair.left || `Mục ${letter})`)}</span>
+                                </div>
+                                <span data-dot-left="${pIdx}" class="w-3.5 h-3.5 rounded-full absolute -right-2 top-1/2 -translate-y-1/2 z-30" style="background:${pal.stroke};"></span>
+                              </div>`;
+                          })
+                          .join("")}
+                      </div>
+                      <div class="space-y-2.5">
+                        <div class="py-1.5 rounded-xl bg-amber-100 border border-amber-200 text-amber-900 font-black text-xs text-center">CỘT B</div>
+                        ${displayPairs
+                          .map((pair, pIdx) => {
+                            const pal = MATCH_COLORS[pIdx % MATCH_COLORS.length];
+                            const thumb = pair.rightImage
+                              ? isImageSource(pair.rightImage)
+                                ? `<div class="w-11 h-10 rounded-lg bg-white border border-slate-200 p-0.5 flex items-center justify-center shrink-0"><img src="${escapeHtml(pair.rightImage)}" onload="window.dispatchEvent(new Event('resize'))" alt="" class="max-w-full max-h-full object-contain" /></div>`
+                                : `<div class="w-11 h-10 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-2xl shrink-0">${escapeHtml(pair.rightImage)}</div>`
+                              : "";
+                            return `
+                              <div class="relative flex items-center gap-2 p-2.5 rounded-xl border-2 shadow-sm min-h-[54px]" style="border-color:${pal.border};background:${pal.bg};">
+                                <span class="w-5 h-5 rounded-full bg-slate-600 text-white text-[10px] flex items-center justify-center absolute -top-2 right-2 z-30"><i class="fa-solid fa-xmark"></i></span>
+                                <span data-dot-right="${pIdx}" class="w-3.5 h-3.5 rounded-full absolute -left-2 top-1/2 -translate-y-1/2 z-30" style="background:${pal.stroke};"></span>
+                                ${thumb}
+                                <div class="text-xs sm:text-sm font-extrabold text-slate-800 leading-snug break-words"><span id="ed-match-prev-right-${idx}-${pIdx}">${escapeHtml(pair.right || `Ý nghĩa ${pIdx + 1}`)}</span></div>
+                              </div>`;
+                          })
+                          .join("")}
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>`;
           } else if (q.type === "image_choice") {
             optionsArea = `
@@ -3170,16 +3483,19 @@
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <span class="font-black text-emerald-800 text-sm">Câu hỏi #${idx + 1}</span>
                 <div class="flex flex-wrap items-center gap-2">
-                  <select data-q-type="${idx}" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white font-bold text-xs">
-                    <option value="mcq4" ${q.type === "mcq4" ? "selected" : ""}>Trắc nghiệm 4 đáp án</option>
-                    <option value="mcq3" ${q.type === "mcq3" ? "selected" : ""}>Trắc nghiệm 3 đáp án</option>
-                    <option value="true_false" ${q.type === "true_false" ? "selected" : ""}>Đúng / Sai</option>
-                    <option value="image_choice" ${q.type === "image_choice" ? "selected" : ""}>🖼️ Chọn hình ảnh đúng</option>
-                    <option value="multi_select" ${q.type === "multi_select" ? "selected" : ""}>☑️ Chọn nhiều đáp án đúng</option>
-                    <option value="matching" ${q.type === "matching" ? "selected" : ""}>🔗 Nối cột A – cột B</option>
-                    <option value="scramble" ${q.type === "scramble" ? "selected" : ""}>🧩 Ghép chữ / Xếp từ</option>
-                    <option value="short_answer" ${q.type === "short_answer" ? "selected" : ""}>✍️ Điền từ / Trả lời ngắn</option>
-                  </select>
+                  <label class="inline-flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-xl border-2 border-sky-300 shadow-sm">
+                    <span class="text-[11px] font-black text-sky-800 whitespace-nowrap">Dạng câu hỏi:</span>
+                    <select data-q-type="${idx}" class="bg-transparent font-extrabold text-xs sm:text-sm text-slate-900 focus:outline-none cursor-pointer">
+                      <option value="mcq4" ${q.type === "mcq4" ? "selected" : ""}>Trắc nghiệm 4 đáp án</option>
+                      <option value="mcq3" ${q.type === "mcq3" ? "selected" : ""}>Trắc nghiệm 3 đáp án</option>
+                      <option value="true_false" ${q.type === "true_false" ? "selected" : ""}>✅ Đúng / Sai</option>
+                      <option value="image_choice" ${q.type === "image_choice" ? "selected" : ""}>🖼️ Chọn hình ảnh đúng</option>
+                      <option value="multi_select" ${q.type === "multi_select" ? "selected" : ""}>☑️ Chọn nhiều đáp án đúng</option>
+                      <option value="matching" ${q.type === "matching" ? "selected" : ""}>🔗 Nối cột A – cột B</option>
+                      <option value="scramble" ${q.type === "scramble" ? "selected" : ""}>🧩 Ghép chữ / Xếp từ</option>
+                      <option value="short_answer" ${q.type === "short_answer" ? "selected" : ""}>✍️ Điền từ / Trả lời ngắn</option>
+                    </select>
+                  </label>
                   <div class="flex items-center gap-1 bg-white px-2.5 py-1 rounded-xl border border-slate-300 text-xs font-bold">
                     <i class="fa-regular fa-clock text-slate-400"></i>
                     <input data-q-time="${idx}" type="number" min="5" max="120" value="${q.timeLimit || 20}" class="w-12 text-center focus:outline-none" />
@@ -3235,15 +3551,43 @@
 
           <div class="space-y-4">${qBlocks}</div>
 
-          <button id="btn-ed-add-q" type="button" class="w-full py-3 rounded-2xl border-2 border-dashed border-emerald-400 text-emerald-700 hover:bg-emerald-50 font-black text-sm">
-            <i class="fa-solid fa-plus mr-1.5"></i> Thêm câu hỏi mới
-          </button>
+          <div class="p-4 rounded-2xl bg-slate-50 border-2 border-dashed border-emerald-300 space-y-3">
+            <div class="text-xs font-black text-slate-600 uppercase tracking-wide text-center">
+              <i class="fa-solid fa-circle-plus text-emerald-600 mr-1"></i>Chọn nhanh dạng câu hỏi muốn thêm vào bộ đề:
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              <button id="btn-ed-add-q" data-add-q-type="mcq4" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs sm:text-sm shadow-sm">
+                <i class="fa-solid fa-plus mr-1"></i> Trắc nghiệm 4 đáp án
+              </button>
+              <button data-add-q-type="matching" type="button" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-black text-xs sm:text-sm shadow-sm ring-2 ring-sky-200">
+                <i class="fa-solid fa-link mr-1"></i> + Thêm câu Nối cột A – B
+              </button>
+              <button data-add-q-type="image_choice" type="button" class="px-3.5 py-2.5 rounded-xl bg-indigo-100 hover:bg-indigo-200 text-indigo-900 font-extrabold text-xs sm:text-sm border border-indigo-200">
+                🖼️ + Chọn hình ảnh
+              </button>
+              <button data-add-q-type="multi_select" type="button" class="px-3.5 py-2.5 rounded-xl bg-violet-100 hover:bg-violet-200 text-violet-900 font-extrabold text-xs sm:text-sm border border-violet-200">
+                ☑️ + Chọn nhiều
+              </button>
+              <button data-add-q-type="true_false" type="button" class="px-3.5 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-extrabold text-xs sm:text-sm border border-amber-200">
+                ✅ + Đúng / Sai
+              </button>
+              <button data-add-q-type="scramble" type="button" class="px-3.5 py-2.5 rounded-xl bg-orange-100 hover:bg-orange-200 text-orange-900 font-extrabold text-xs sm:text-sm border border-orange-200">
+                🧩 + Ghép chữ
+              </button>
+              <button data-add-q-type="short_answer" type="button" class="px-3.5 py-2.5 rounded-xl bg-teal-100 hover:bg-teal-200 text-teal-900 font-extrabold text-xs sm:text-sm border border-teal-200">
+                ✍️ + Điền từ ngắn
+              </button>
+            </div>
+          </div>
         </div>`;
     }
 
     function bindQuizEditorEvents() {
       const form = state.editingSet;
       if (!form) return;
+      if (!form.settings) {
+        form.settings = { basePoints: 500, speedBonus: 500, streakBonus: 100, defaultTime: 20 };
+      }
       const redrawEditor = () => renderCurrentView();
 
       document.getElementById("btn-ed-cancel").onclick = () => {
@@ -3257,19 +3601,75 @@
       document.getElementById("ed-speed").oninput = (e) => (form.settings.speedBonus = Number(e.target.value));
       document.getElementById("ed-streak").oninput = (e) => (form.settings.streakBonus = Number(e.target.value));
 
-      document.getElementById("btn-ed-add-q").onclick = () => {
-        form.questions.push({
-          id: `q_${Date.now()}`,
-          type: "mcq4",
-          text: "",
-          image: "",
-          options: ["", "", "", ""],
-          optionImages: ["", "", "", ""],
-          correctAnswer: "",
-          timeLimit: form.settings?.defaultTime || 20,
-        });
-        redrawEditor();
-      };
+      document.querySelectorAll("[data-add-q-type]").forEach((btn) => {
+        btn.onclick = () => {
+          sfx.click();
+          const qType = btn.getAttribute("data-add-q-type") || "mcq4";
+          const baseTime = form.settings?.defaultTime || 20;
+          if (qType === "matching") {
+            const initPairs = [
+              { left: "Bàn phím máy tính", leftImage: "⌨️", right: "Dùng để gõ chữ và số vào máy tính", rightImage: "" },
+              { left: "Chuột máy tính", leftImage: "🖱️", right: "Điều khiển con trỏ trên màn hình", rightImage: "" },
+            ];
+            form.questions.push({
+              id: `q_${Date.now()}`,
+              type: "matching",
+              text: "Nối mục ở cột A với ý nghĩa phù hợp ở cột B.",
+              image: "",
+              options: [],
+              optionImages: [],
+              matchPairs: initPairs,
+              correctAnswer: serializeMatchingCorrect(initPairs),
+              timeLimit: Math.max(30, baseTime),
+            });
+          } else if (qType === "true_false") {
+            form.questions.push({
+              id: `q_${Date.now()}`,
+              type: "true_false",
+              text: "",
+              image: "",
+              options: ["Đúng", "Sai"],
+              optionImages: ["", ""],
+              correctAnswer: "Đúng",
+              timeLimit: baseTime,
+            });
+          } else if (qType === "image_choice") {
+            form.questions.push({
+              id: `q_${Date.now()}`,
+              type: "image_choice",
+              text: "",
+              image: "",
+              options: ["🍎|Táo", "🍌|Chuối", "🍊|Cam", "🍇|Nho"],
+              optionImages: ["", "", "", ""],
+              correctAnswer: "",
+              timeLimit: baseTime,
+            });
+          } else if (qType === "scramble" || qType === "short_answer") {
+            form.questions.push({
+              id: `q_${Date.now()}`,
+              type: qType,
+              text: "",
+              image: "",
+              options: [],
+              optionImages: [],
+              correctAnswer: "",
+              timeLimit: baseTime,
+            });
+          } else {
+            form.questions.push({
+              id: `q_${Date.now()}`,
+              type: qType,
+              text: "",
+              image: "",
+              options: ["", "", "", ""],
+              optionImages: ["", "", "", ""],
+              correctAnswer: "",
+              timeLimit: baseTime,
+            });
+          }
+          redrawEditor();
+        };
+      });
 
       document.querySelectorAll("[data-q-type]").forEach((sel) => {
         sel.onchange = (e) => {
@@ -3507,6 +3907,9 @@
           if (q.matchPairs?.[pi]) {
             q.matchPairs[pi].left = e.target.value;
             q.correctAnswer = serializeMatchingCorrect(q.matchPairs);
+            const prevEl = document.getElementById(`ed-match-prev-left-${qi}-${pi}`);
+            if (prevEl) prevEl.textContent = e.target.value || `Mục ${String.fromCharCode(97 + pi)})`;
+            scheduleRedrawAllMatchingBoards();
           }
         };
       });
@@ -3517,6 +3920,9 @@
           if (q.matchPairs?.[pi]) {
             q.matchPairs[pi].right = e.target.value;
             q.correctAnswer = serializeMatchingCorrect(q.matchPairs);
+            const prevEl = document.getElementById(`ed-match-prev-right-${qi}-${pi}`);
+            if (prevEl) prevEl.textContent = e.target.value || `Ý nghĩa ${pi + 1}`;
+            scheduleRedrawAllMatchingBoards();
           }
         };
       });
@@ -3598,6 +4004,8 @@
           }
         };
       });
+
+      scheduleRedrawAllMatchingBoards();
     }
 
     // --- VIEW 3: TEACHER LOBBY ---
@@ -4280,15 +4688,21 @@
     // --- VIEW 6: STUDENT JOIN SCREEN ---
     function renderStudentJoinView(root) {
       const theme = THEMES[state.themeId] || THEMES.classroom;
-      const avatarsGrid = AVATARS.map(
-        (av) => `
+      const visibleAvatars =
+        state.studentAvatarFilter === "all"
+          ? AVATARS
+          : AVATARS.filter((av) => av.category === state.studentAvatarFilter);
+      const avatarsGrid = visibleAvatars
+        .map(
+          (av) => `
         <button type="button" data-pick-avatar="${av.id}" class="flex flex-col items-center p-2 rounded-2xl border-2 transition-all ${
-          state.studentAvatar === av.id ? "border-sky-500 bg-sky-50 scale-105 shadow-md" : "border-slate-100 bg-slate-50 hover:border-slate-300"
+          state.studentAvatar === av.id ? "border-sky-500 bg-sky-50 scale-105 shadow-md ring-2 ring-sky-200" : "border-slate-100 bg-slate-50 hover:border-sky-300 hover:bg-white"
         }">
-          ${renderStudentAvatarSVG(av.id, "idle", "sm")}
-          <span class="text-[11px] font-extrabold text-slate-700 mt-1">${escapeHtml(av.label)}</span>
+          ${renderStudentAvatarSVG(av.id, state.studentAvatar === av.id ? "correct" : "idle", "sm")}
+          <span class="text-[11px] font-extrabold text-slate-700 mt-1 truncate max-w-full">${escapeHtml(av.label)}</span>
         </button>`
-      ).join("");
+        )
+        .join("");
 
       root.innerHTML = `
         <main class="flex-1 flex items-center justify-center p-4 ${theme.wallBg}">
@@ -4323,8 +4737,15 @@
               </div>
 
               <div>
-                <label class="block text-sm font-extrabold text-slate-700 mb-2">Chọn nhân vật hoạt hình của em:</label>
-                <div class="grid grid-cols-4 gap-2.5">${avatarsGrid}</div>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                  <label class="block text-sm font-extrabold text-slate-700">Chọn nhân vật hoạt hình của em (${AVATARS.length} mẫu):</label>
+                  <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-[11px] font-extrabold">
+                    <button type="button" data-av-filter="all" class="px-2.5 py-1 rounded-lg transition-all ${state.studentAvatarFilter === "all" ? "bg-sky-500 text-white shadow-sm" : "text-slate-600 hover:text-slate-900"}">Tất cả</button>
+                    <button type="button" data-av-filter="anime" class="px-2.5 py-1 rounded-lg transition-all ${state.studentAvatarFilter === "anime" ? "bg-pink-500 text-white shadow-sm" : "text-slate-600 hover:text-slate-900"}">✨ Anime</button>
+                    <button type="button" data-av-filter="pet" class="px-2.5 py-1 rounded-lg transition-all ${state.studentAvatarFilter === "pet" ? "bg-amber-500 text-white shadow-sm" : "text-slate-600 hover:text-slate-900"}">🐾 Thú cưng</button>
+                  </div>
+                </div>
+                <div class="grid grid-cols-4 gap-2.5 max-h-64 overflow-y-auto p-1.5 rounded-2xl bg-slate-50/70 border border-slate-200">${avatarsGrid}</div>
               </div>
             </div>
 
@@ -4351,6 +4772,14 @@
       };
       document.getElementById("inp-stu-name").oninput = (e) => (state.studentName = e.target.value);
       document.getElementById("inp-stu-class").oninput = (e) => (state.studentClass = e.target.value);
+
+      root.querySelectorAll("[data-av-filter]").forEach((btn) => {
+        btn.onclick = () => {
+          sfx.click();
+          state.studentAvatarFilter = btn.getAttribute("data-av-filter") || "all";
+          renderStudentJoinView(root);
+        };
+      });
 
       root.querySelectorAll("[data-pick-avatar]").forEach((btn) => {
         btn.onclick = () => {
