@@ -408,6 +408,38 @@
           },
         ],
       },
+      {
+        id: "sample-tin-hoc-noi-cot",
+        title: "Tin Học Tiểu Học – Nối Cặp & Thiết Bị Máy Tính",
+        subject: "Tin học",
+        settings: { basePoints: 500, speedBonus: 500, streakBonus: 100, defaultTime: 25 },
+        questions: [
+          {
+            id: "th1",
+            type: "matching",
+            text: "Nối mục ở cột A với ý nghĩa phù hợp ở cột B.",
+            image: "",
+            matchPairs: [
+              { left: "Bàn phím máy tính", leftImage: "⌨️", right: "Dùng để gõ chữ và số vào máy tính", rightImage: "" },
+              { left: "Chuột máy tính", leftImage: "🖱️", right: "Điều khiển con trỏ trên màn hình", rightImage: "" },
+              { left: "Màn hình máy tính", leftImage: "🖥️", right: "Hiển thị hình ảnh và kết quả làm việc", rightImage: "" },
+            ],
+            options: [],
+            correctAnswer: "Bàn phím máy tính=>Dùng để gõ chữ và số vào máy tính||Chuột máy tính=>Điều khiển con trỏ trên màn hình||Màn hình máy tính=>Hiển thị hình ảnh và kết quả làm việc",
+            timeLimit: 30,
+          },
+          {
+            id: "th2",
+            type: "mcq4",
+            text: "Bộ phận nào được ví như 'bộ não' của máy tính để bàn?",
+            image: "💻",
+            options: ["Thân máy tính", "Bàn phím", "Chuột máy tính", "Loa máy tính"],
+            optionImages: ["", "", "", ""],
+            correctAnswer: "Thân máy tính",
+            timeLimit: 20,
+          },
+        ],
+      },
     ];
 
     // ========================================================================
@@ -765,7 +797,136 @@
         .join("||");
     }
 
+    const MATCH_COLORS = [
+      { stroke: "#2563eb", border: "#2563eb", bg: "#eff6ff", badgeText: "#1d4ed8" },
+      { stroke: "#dc2626", border: "#dc2626", bg: "#fef2f2", badgeText: "#b91c1c" },
+      { stroke: "#16a34a", border: "#16a34a", bg: "#f0fdf4", badgeText: "#15803d" },
+      { stroke: "#9333ea", border: "#9333ea", bg: "#faf5ff", badgeText: "#7e22ce" },
+      { stroke: "#ea580c", border: "#ea580c", bg: "#fff7ed", badgeText: "#c2410c" },
+      { stroke: "#0891b2", border: "#0891b2", bg: "#ecfeff", badgeText: "#0e7490" },
+    ];
+
+    function getMatchPairs(question) {
+      if (Array.isArray(question?.matchPairs) && question.matchPairs.length > 0) {
+        return question.matchPairs.map((p) => ({
+          left: String(p?.left ?? ""),
+          leftImage: String(p?.leftImage ?? ""),
+          right: String(p?.right ?? ""),
+          rightImage: String(p?.rightImage ?? ""),
+        }));
+      }
+      const raw = String(question?.correctAnswer || "");
+      if (raw.includes("=>")) {
+        return raw
+          .split("||")
+          .map((seg) => {
+            const idx = seg.indexOf("=>");
+            if (idx < 0) return null;
+            return {
+              left: seg.slice(0, idx).trim(),
+              leftImage: "",
+              right: seg.slice(idx + 2).trim(),
+              rightImage: "",
+            };
+          })
+          .filter((p) => p && (p.left || p.right));
+      }
+      return [];
+    }
+
+    function serializeMatchingCorrect(pairs) {
+      return (pairs || [])
+        .filter((p) => String(p?.left || "").trim() || String(p?.right || "").trim())
+        .map((p) => `${String(p.left || "").trim()}=>${String(p.right || "").trim()}`)
+        .join("||");
+    }
+
+    function normalizeMatchingAnswer(val) {
+      return String(val || "")
+        .split("||")
+        .map((seg) => {
+          const idx = seg.indexOf("=>");
+          if (idx < 0) return "";
+          const l = normalizeAnswer(seg.slice(0, idx));
+          const r = normalizeAnswer(seg.slice(idx + 2));
+          return l || r ? `${l}=>${r}` : "";
+        })
+        .filter(Boolean)
+        .sort()
+        .join("||");
+    }
+
+    function shuffleArraySeeded(items, seed = 1) {
+      const arr = [...items];
+      if (arr.length <= 1) return arr;
+      let s = seed * 31 + arr.length * 17;
+      for (let i = arr.length - 1; i > 0; i--) {
+        s = (s * 9301 + 49297) % 233280;
+        const j = Math.floor((s / 233280) * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      // Đảm bảo Cột B không bị trùng khít 100% thứ tự ban đầu
+      const isSameOrder = arr.every((item, idx) => item === items[idx]);
+      if (isSameOrder && arr.length > 1) {
+        const first = arr.shift();
+        arr.push(first);
+      }
+      return arr;
+    }
+
+    function drawMatchingBoardLines(boardId) {
+      const board = document.getElementById(boardId);
+      if (!board) return;
+      const svg = board.querySelector("svg[data-matching-svg]");
+      if (!svg) return;
+      let pairsMap = {};
+      try {
+        pairsMap = JSON.parse(board.getAttribute("data-pairs-json") || "{}");
+      } catch {
+        pairsMap = {};
+      }
+      const cRect = board.getBoundingClientRect();
+      if (cRect.width === 0 || cRect.height === 0) return;
+
+      svg.setAttribute("viewBox", `0 0 ${cRect.width} ${cRect.height}`);
+      let svgInner = "";
+      Object.entries(pairsMap).forEach(([lKey, rIdx]) => {
+        const lIdx = Number(lKey);
+        if (rIdx === null || rIdx === undefined || rIdx === "") return;
+        const dotL = board.querySelector(`[data-dot-left="${lIdx}"]`);
+        const dotR = board.querySelector(`[data-dot-right="${rIdx}"]`);
+        if (!dotL || !dotR) return;
+        const rL = dotL.getBoundingClientRect();
+        const rR = dotR.getBoundingClientRect();
+        const x1 = rL.left + rL.width / 2 - cRect.left;
+        const y1 = rL.top + rL.height / 2 - cRect.top;
+        const x2 = rR.left + rR.width / 2 - cRect.left;
+        const y2 = rR.top + rR.height / 2 - cRect.top;
+        const dx = Math.max(28, Math.abs(x2 - x1) * 0.52);
+        const pal = MATCH_COLORS[lIdx % MATCH_COLORS.length];
+        const pathD = `M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${(x1 + dx).toFixed(1)} ${y1.toFixed(1)}, ${(x2 - dx).toFixed(1)} ${y2.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+        svgInner += `<path d="${pathD}" fill="none" stroke="${pal.stroke}" stroke-width="4" stroke-linecap="round" />`;
+        svgInner += `<circle cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="6" fill="${pal.stroke}" />`;
+        svgInner += `<circle cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="6" fill="${pal.stroke}" />`;
+      });
+      svg.innerHTML = svgInner;
+    }
+
+    function scheduleRedrawAllMatchingBoards() {
+      requestAnimationFrame(() => {
+        document.querySelectorAll("[data-matching-board]").forEach((el) => {
+          if (el.id) drawMatchingBoardLines(el.id);
+        });
+      });
+    }
+
+    window.addEventListener("resize", scheduleRedrawAllMatchingBoards);
+
     function checkAnswerCorrect(question, studentAns) {
+      if (question.type === "matching") {
+        const expected = question.correctAnswer || serializeMatchingCorrect(getMatchPairs(question));
+        return normalizeMatchingAnswer(studentAns) === normalizeMatchingAnswer(expected);
+      }
       if (question.type === "multi_select") {
         return normalizeMultiAnswer(studentAns) === normalizeMultiAnswer(question.correctAnswer);
       }
@@ -808,6 +969,13 @@
         const { media, label } = parseImageChoiceOption(ansStr);
         return isImageSource(media) ? label || "Hình ảnh đã chọn" : `${media} ${label}`.trim();
       }
+      if (type === "matching") {
+        return String(ansStr)
+          .split("||")
+          .filter(Boolean)
+          .map((seg) => seg.replace("=>", " → "))
+          .join(" ; ");
+      }
       return String(ansStr);
     }
 
@@ -828,7 +996,22 @@
         let type = current.type || "mcq4";
         let correctAnswer = current.correctAnswer || "";
 
-        if (opts.length === 0) {
+        let matchPairs = [];
+        if (type === "matching" || (opts.length >= 2 && opts.every((o) => /=>|->|↔/.test(o)))) {
+          type = "matching";
+          matchPairs = opts
+            .map((o) => {
+              const parts = o.split(/=>|->|↔/);
+              return {
+                left: (parts[0] || "").trim(),
+                leftImage: "",
+                right: parts.slice(1).join("=>").trim(),
+                rightImage: "",
+              };
+            })
+            .filter((p) => p.left || p.right);
+          correctAnswer = serializeMatchingCorrect(matchPairs);
+        } else if (opts.length === 0) {
           type = current.type === "scramble" ? "scramble" : "short_answer";
         } else if (
           opts.length === 2 &&
@@ -842,7 +1025,7 @@
           type = "mcq4";
         }
 
-        if (opts.length > 0 && correctAnswer && !correctAnswer.includes("||")) {
+        if (type !== "matching" && opts.length > 0 && correctAnswer && !correctAnswer.includes("||")) {
           const letters = ["A", "B", "C", "D"];
           const parts = correctAnswer
             .split(/[,;&]+/)
@@ -863,7 +1046,7 @@
           }
         }
 
-        if (!correctAnswer && opts.length > 0) {
+        if (type !== "matching" && !correctAnswer && opts.length > 0) {
           correctAnswer = opts[0];
         }
 
@@ -872,9 +1055,10 @@
           type,
           text: current.text,
           image: current.image || "",
-          options: type === "short_answer" || type === "scramble" ? [] : opts,
+          options: type === "short_answer" || type === "scramble" || type === "matching" ? [] : opts,
+          matchPairs,
           correctAnswer,
-          timeLimit: current.timeLimit || 20,
+          timeLimit: current.timeLimit || (type === "matching" ? 30 : 20),
         });
       };
 
@@ -893,6 +1077,9 @@
           } else if (/\[chọn hình\]/i.test(qText)) {
             qType = "image_choice";
             qText = qText.replace(/\[chọn hình\]/gi, "").trim();
+          } else if (/\[nối(?:\s*cột)?\]/i.test(qText)) {
+            qType = "matching";
+            qText = qText.replace(/\[nối(?:\s*cột)?\]/gi, "").trim();
           }
           current = { text: qText, options: [], correctAnswer: "", type: qType, image: "", timeLimit: 20 };
           continue;
@@ -968,6 +1155,9 @@
           Đáp án: DOG</p>
           <p>Câu 5: 15 + 25 bằng bao nhiêu?<br/>
           Đáp án: 40</p>
+          <p>Câu 6: [Nối] Nối mục ở cột A với ý nghĩa phù hợp ở cột B:<br/>
+          A. Bàn phím máy tính =&gt; Dùng để gõ chữ và số vào máy tính<br/>
+          B. Chuột máy tính =&gt; Điều khiển con trỏ trên màn hình</p>
         </body></html>`;
       const blob = new Blob(["\ufeff", htmlContent], { type: "application/msword" });
       const url = URL.createObjectURL(blob);
@@ -1068,6 +1258,9 @@
       lastPlayedFeedbackKey: "",
       studentMultiPicks: [],
       studentScramblePickedIdx: [],
+      studentMatchSelectedSide: null,
+      studentMatchSelectedIdx: null,
+      studentMatchPairs: {},
 
       // Timer & misc
       remainingSec: 0,
@@ -1699,6 +1892,28 @@
         showAlert("Thiếu tên bộ câu hỏi", "Thầy/cô vui lòng nhập tên cho bộ câu hỏi nhé!");
         return;
       }
+      for (let qi = 0; qi < (setObj.questions || []).length; qi++) {
+        const qItem = setObj.questions[qi];
+        if (qItem.type === "matching") {
+          const validPairs = getMatchPairs(qItem).filter(
+            (p) => p.left.trim() || p.right.trim() || p.leftImage || p.rightImage
+          );
+          if (validPairs.length < 2) {
+            showAlert("Câu nối chưa đủ cặp", `Câu hỏi #${qi + 1} (dạng Nối cột) cần có ít nhất 2 cặp nội dung giữa Cột A và Cột B.`);
+            return;
+          }
+          qItem.matchPairs = validPairs.map((p, pi) => {
+            const letter = String.fromCharCode(97 + pi);
+            return {
+              left: p.left.trim() || `Mục ${letter})`,
+              leftImage: p.leftImage || "",
+              right: p.right.trim() || `Ý nghĩa ${pi + 1}`,
+              rightImage: p.rightImage || "",
+            };
+          });
+          qItem.correctAnswer = serializeMatchingCorrect(qItem.matchPairs);
+        }
+      }
       const approxBytes = new Blob([JSON.stringify(setObj)]).size;
       if (approxBytes > 950000) {
         showAlert(
@@ -1782,6 +1997,22 @@
       const timeLimit = Number(q.timeLimit) || state.activeQuiz.settings?.defaultTime || 20;
 
       // Never include correctAnswer in public question payload!
+      let matchLeft = [];
+      let matchRight = [];
+      if (q.type === "matching") {
+        const pairs = getMatchPairs(q);
+        matchLeft = pairs.map((p, pi) => ({
+          text: p.left,
+          image: p.leftImage || "",
+          labelLetter: String.fromCharCode(97 + pi),
+        }));
+        const rightRaw = pairs.map((p) => ({
+          text: p.right,
+          image: p.rightImage || "",
+        }));
+        matchRight = shuffleArraySeeded(rightRaw, index + 3 + (now % 97));
+      }
+
       const publicQuestion = {
         index,
         type: q.type,
@@ -1789,6 +2020,8 @@
         image: q.image || "",
         options: q.options || [],
         optionImages: Array.isArray(q.optionImages) ? q.optionImages : [],
+        matchLeft,
+        matchRight,
         scrambledLetters: q.type === "scramble" ? getScrambledLetters(q.correctAnswer, index + 1) : [],
         timeLimit,
       };
@@ -2252,7 +2485,7 @@
               </div>
               <h2 class="text-3xl sm:text-5xl font-black text-amber-950 tracking-tight">Đấu Trường Tri Thức</h2>
               <p class="text-slate-600 mt-3 max-w-2xl mx-auto text-sm sm:text-base font-semibold">
-                Biến mỗi tiết học thành một sân chơi sôi động! Giáo viên tạo phòng trên máy chiếu, cả lớp cùng thi đua trả lời 7 dạng câu hỏi đa dạng và theo dõi thứ hạng trực tiếp tại bàn học hoạt hình.
+                Biến mỗi tiết học thành một sân chơi sôi động! Giáo viên tạo phòng trên máy chiếu, cả lớp cùng thi đua trả lời 8 dạng câu hỏi đa dạng và theo dõi thứ hạng trực tiếp tại bàn học hoạt hình.
               </p>
               <div class="mt-6 flex items-end justify-center gap-2 sm:gap-4 overflow-hidden py-2">
                 ${previewAvatars}
@@ -2579,19 +2812,35 @@
                   const cols = parseCSVLine(lines[i]);
                   if (cols.length < 8) continue;
                   const [typeRaw, qText, img, optA, optB, optC, optD, correct, timeStr] = cols;
-                  const validTypes = ["mcq4", "mcq3", "true_false", "image_choice", "multi_select", "scramble", "short_answer"];
+                  const validTypes = ["mcq4", "mcq3", "true_false", "image_choice", "multi_select", "matching", "scramble", "short_answer"];
                   const type = validTypes.includes(typeRaw) ? typeRaw : "mcq4";
                   let options = [];
+                  let matchPairs = [];
+                  let finalCorrect = correct;
                   if (type === "true_false") options = ["Đúng", "Sai"];
                   else if (type === "mcq3") options = [optA, optB, optC].filter(Boolean);
                   else if (["mcq4", "image_choice", "multi_select"].includes(type)) options = [optA, optB, optC, optD].filter(Boolean);
+                  else if (type === "matching") {
+                    const pairSources = correct && correct.includes("=>")
+                      ? correct.split("||")
+                      : [optA, optB, optC, optD].filter((x) => x && x.includes("=>"));
+                    matchPairs = pairSources
+                      .map((seg) => {
+                        const idxSep = seg.indexOf("=>");
+                        if (idxSep < 0) return null;
+                        return { left: seg.slice(0, idxSep).trim(), leftImage: "", right: seg.slice(idxSep + 2).trim(), rightImage: "" };
+                      })
+                      .filter(Boolean);
+                    finalCorrect = serializeMatchingCorrect(matchPairs);
+                  }
                   imported.push({
                     id: `imp_${Date.now()}_${i}`,
                     type,
                     text: qText,
                     image: img || "",
                     options,
-                    correctAnswer: correct,
+                    matchPairs,
+                    correctAnswer: finalCorrect,
                     timeLimit: Number(timeStr) || 20,
                   });
                 }
@@ -2638,9 +2887,20 @@
             const quiz = state.questionSets.find((x) => x.id === btn.getAttribute("data-export-quiz"));
             if (!quiz) return;
             const headers = ["DangCauHoi", "CauHoi", "HinhAnh", "PhuongAnA", "PhuongAnB", "PhuongAnC", "PhuongAnD", "DapAnDung", "ThoiGianGiay"];
-            const rows = (quiz.questions || []).map((q) => [
-              q.type, q.text, q.image || "", q.options?.[0] || "", q.options?.[1] || "", q.options?.[2] || "", q.options?.[3] || "", q.correctAnswer, q.timeLimit || 20,
-            ]);
+            const rows = (quiz.questions || []).map((q) => {
+              const mp = q.type === "matching" ? getMatchPairs(q) : [];
+              return [
+                q.type,
+                q.text,
+                q.image || "",
+                q.type === "matching" ? (mp[0] ? `${mp[0].left}=>${mp[0].right}` : "") : (q.options?.[0] || ""),
+                q.type === "matching" ? (mp[1] ? `${mp[1].left}=>${mp[1].right}` : "") : (q.options?.[1] || ""),
+                q.type === "matching" ? (mp[2] ? `${mp[2].left}=>${mp[2].right}` : "") : (q.options?.[2] || ""),
+                q.type === "matching" ? (mp[3] ? `${mp[3].left}=>${mp[3].right}` : "") : (q.options?.[3] || ""),
+                q.type === "matching" ? serializeMatchingCorrect(mp) : q.correctAnswer,
+                q.timeLimit || 20,
+              ];
+            });
             downloadCSV(`NganHang_${quiz.title.replace(/\s+/g, "_")}.csv`, [headers, ...rows]);
           };
         });
@@ -2714,6 +2974,103 @@
               <div>
                 <label class="block text-xs font-extrabold text-emerald-700 mb-1">${labelHint}</label>
                 <input data-q-correct="${idx}" type="text" value="${escapeHtml(q.correctAnswer)}" placeholder="Ví dụ: TWO" class="w-full sm:w-1/2 px-3.5 py-2 rounded-xl border-2 border-emerald-300 bg-emerald-50/50 font-black text-sm" />
+              </div>`;
+          } else if (q.type === "matching") {
+            const pairs = getMatchPairs(q);
+            const displayPairs = pairs.length > 0 ? pairs : [
+              { left: "", leftImage: "", right: "", rightImage: "" },
+              { left: "", leftImage: "", right: "", rightImage: "" },
+            ];
+            if (!Array.isArray(q.matchPairs) || q.matchPairs.length === 0) {
+              q.matchPairs = displayPairs;
+            }
+            optionsArea = `
+              <div class="space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <p class="text-[11px] font-bold text-sky-800">
+                    <i class="fa-solid fa-link mr-1"></i>Soạn các cặp tương ứng đúng giữa <b>Cột A</b> và <b>Cột B</b> (khi chơi hệ thống sẽ tự động xáo trộn thứ tự Cột B). Có thể bấm nút <b>🖼️</b> để chèn ảnh minh họa cho từng thẻ!
+                  </p>
+                  <button type="button" data-q-match-add="${idx}" ${displayPairs.length >= 6 ? "disabled" : ""} class="px-3 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 disabled:opacity-40 text-sky-900 font-extrabold text-xs border border-sky-300">
+                    <i class="fa-solid fa-plus mr-1"></i>Thêm cặp nối
+                  </button>
+                </div>
+
+                <div class="grid grid-cols-12 gap-2 px-1 text-[11px] font-black uppercase">
+                  <div class="col-span-5 text-center py-1 rounded-lg bg-sky-100 text-sky-900 border border-sky-200">CỘT A</div>
+                  <div class="col-span-1"></div>
+                  <div class="col-span-5 text-center py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-200">CỘT B (Ý nghĩa đúng)</div>
+                  <div class="col-span-1"></div>
+                </div>
+
+                <div class="space-y-2">
+                  ${displayPairs
+                    .map((pair, pIdx) => {
+                      const pal = MATCH_COLORS[pIdx % MATCH_COLORS.length];
+                      const letter = String.fromCharCode(97 + pIdx);
+                      const hasLImg = isImageSource(pair.leftImage);
+                      const hasRImg = isImageSource(pair.rightImage);
+                      return `
+                        <div class="grid grid-cols-12 gap-2 items-start p-2.5 rounded-2xl bg-white border-2" style="border-color:${pal.border}55;">
+                          <!-- Cột A -->
+                          <div class="col-span-12 sm:col-span-5 space-y-1.5">
+                            <div class="flex items-center gap-1.5">
+                              <span class="w-7 h-7 rounded-lg flex items-center justify-center font-black text-xs shrink-0 text-white" style="background:${pal.stroke};">${letter})</span>
+                              <input data-q-match-left="${idx}:${pIdx}" type="text" value="${escapeHtml(pair.left)}" placeholder="Nội dung cột A (VD: Bàn phím máy tính)" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl border border-slate-300 font-bold text-xs sm:text-sm" />
+                              <label title="Chèn ảnh minh họa thẻ cột A" class="cursor-pointer w-8 h-8 rounded-xl flex items-center justify-center shrink-0 border transition-colors ${
+                                hasLImg ? "bg-indigo-600 text-white border-indigo-700" : "bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border-indigo-200"
+                              }">
+                                <i class="fa-solid fa-image text-xs"></i>
+                                <input type="file" accept="image/*" data-q-match-lfile="${idx}:${pIdx}" class="hidden" />
+                              </label>
+                            </div>
+                            ${
+                              hasLImg
+                                ? `<div class="flex items-center gap-2 pl-8">
+                                     <img src="${escapeHtml(pair.leftImage)}" alt="" class="h-11 w-14 object-contain rounded-lg border border-slate-200 bg-slate-50 p-0.5" />
+                                     <button type="button" data-q-match-ldel="${idx}:${pIdx}" class="px-2 py-0.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-[11px] border border-rose-200">Xóa ảnh</button>
+                                   </div>`
+                                : `<div class="pl-8">
+                                     <input data-q-match-limg="${idx}:${pIdx}" type="text" value="${escapeHtml(pair.leftImage || "")}" placeholder="Hoặc nhập Emoji (⌨️) / link ảnh..." class="w-full px-2 py-1 rounded-lg border border-slate-200 text-[11px] font-semibold text-slate-600" />
+                                   </div>`
+                            }
+                          </div>
+
+                          <!-- Mũi tên nối -->
+                          <div class="hidden sm:flex col-span-1 items-center justify-center pt-2 font-black text-lg" style="color:${pal.stroke};">
+                            <i class="fa-solid fa-arrows-left-right"></i>
+                          </div>
+
+                          <!-- Cột B -->
+                          <div class="col-span-10 sm:col-span-5 space-y-1.5">
+                            <div class="flex items-center gap-1.5">
+                              <input data-q-match-right="${idx}:${pIdx}" type="text" value="${escapeHtml(pair.right)}" placeholder="Ý nghĩa đúng ở cột B..." class="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl border border-slate-300 font-bold text-xs sm:text-sm" />
+                              <label title="Chèn ảnh minh họa thẻ cột B" class="cursor-pointer w-8 h-8 rounded-xl flex items-center justify-center shrink-0 border transition-colors ${
+                                hasRImg ? "bg-indigo-600 text-white border-indigo-700" : "bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-200"
+                              }">
+                                <i class="fa-solid fa-image text-xs"></i>
+                                <input type="file" accept="image/*" data-q-match-rfile="${idx}:${pIdx}" class="hidden" />
+                              </label>
+                            </div>
+                            ${
+                              hasRImg
+                                ? `<div class="flex items-center gap-2">
+                                     <img src="${escapeHtml(pair.rightImage)}" alt="" class="h-11 w-14 object-contain rounded-lg border border-slate-200 bg-slate-50 p-0.5" />
+                                     <button type="button" data-q-match-rdel="${idx}:${pIdx}" class="px-2 py-0.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-[11px] border border-rose-200">Xóa ảnh</button>
+                                   </div>`
+                                : `<input data-q-match-rimg="${idx}:${pIdx}" type="text" value="${escapeHtml(pair.rightImage || "")}" placeholder="Emoji / link ảnh cột B (không bắt buộc)..." class="w-full px-2 py-1 rounded-lg border border-slate-200 text-[11px] font-semibold text-slate-600" />`
+                            }
+                          </div>
+
+                          <!-- Xóa cặp -->
+                          <div class="col-span-2 sm:col-span-1 flex justify-end pt-1">
+                            <button type="button" data-q-match-del="${idx}:${pIdx}" ${displayPairs.length <= 2 ? "disabled" : ""} title="Xóa cặp nối này" class="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 disabled:opacity-30 text-rose-600 flex items-center justify-center text-xs">
+                              <i class="fa-solid fa-xmark"></i>
+                            </button>
+                          </div>
+                        </div>`;
+                    })
+                    .join("")}
+                </div>
               </div>`;
           } else if (q.type === "image_choice") {
             optionsArea = `
@@ -2819,6 +3176,7 @@
                     <option value="true_false" ${q.type === "true_false" ? "selected" : ""}>Đúng / Sai</option>
                     <option value="image_choice" ${q.type === "image_choice" ? "selected" : ""}>🖼️ Chọn hình ảnh đúng</option>
                     <option value="multi_select" ${q.type === "multi_select" ? "selected" : ""}>☑️ Chọn nhiều đáp án đúng</option>
+                    <option value="matching" ${q.type === "matching" ? "selected" : ""}>🔗 Nối cột A – cột B</option>
                     <option value="scramble" ${q.type === "scramble" ? "selected" : ""}>🧩 Ghép chữ / Xếp từ</option>
                     <option value="short_answer" ${q.type === "short_answer" ? "selected" : ""}>✍️ Điền từ / Trả lời ngắn</option>
                   </select>
@@ -2926,6 +3284,20 @@
             form.questions[idx].options = ["", "", ""];
             form.questions[idx].optionImages = ["", "", ""];
             form.questions[idx].correctAnswer = "";
+          } else if (newType === "matching") {
+            form.questions[idx].options = [];
+            form.questions[idx].optionImages = [];
+            form.questions[idx].matchPairs = [
+              { left: "Bàn phím máy tính", leftImage: "⌨️", right: "Dùng để gõ chữ và số vào máy tính", rightImage: "" },
+              { left: "Chuột máy tính", leftImage: "🖱️", right: "Điều khiển con trỏ trên màn hình", rightImage: "" },
+            ];
+            form.questions[idx].correctAnswer = serializeMatchingCorrect(form.questions[idx].matchPairs);
+            if (!form.questions[idx].text.trim()) {
+              form.questions[idx].text = "Nối mục ở cột A với ý nghĩa phù hợp ở cột B.";
+            }
+            if ((form.questions[idx].timeLimit || 20) < 25) {
+              form.questions[idx].timeLimit = 30;
+            }
           } else if (["mcq4", "image_choice", "multi_select"].includes(newType)) {
             form.questions[idx].options = newType === "image_choice" ? ["🍎|Táo", "🍌|Chuối", "🍊|Cam", "🍇|Nho"] : ["", "", "", ""];
             form.questions[idx].optionImages = ["", "", "", ""];
@@ -3103,6 +3475,129 @@
           redrawEditor();
         };
       });
+
+      // Sự kiện cho dạng câu hỏi Nối cột A – cột B (matching)
+      document.querySelectorAll("[data-q-match-add]").forEach((btn) => {
+        btn.onclick = () => {
+          const qi = Number(btn.getAttribute("data-q-match-add"));
+          const q = form.questions[qi];
+          if (!Array.isArray(q.matchPairs)) q.matchPairs = getMatchPairs(q);
+          if (q.matchPairs.length >= 6) return;
+          q.matchPairs.push({ left: "", leftImage: "", right: "", rightImage: "" });
+          q.correctAnswer = serializeMatchingCorrect(q.matchPairs);
+          sfx.click();
+          redrawEditor();
+        };
+      });
+      document.querySelectorAll("[data-q-match-del]").forEach((btn) => {
+        btn.onclick = () => {
+          const [qi, pi] = btn.getAttribute("data-q-match-del").split(":").map(Number);
+          const q = form.questions[qi];
+          if (!Array.isArray(q.matchPairs) || q.matchPairs.length <= 2) return;
+          q.matchPairs.splice(pi, 1);
+          q.correctAnswer = serializeMatchingCorrect(q.matchPairs);
+          sfx.click();
+          redrawEditor();
+        };
+      });
+      document.querySelectorAll("[data-q-match-left]").forEach((inp) => {
+        inp.oninput = (e) => {
+          const [qi, pi] = inp.getAttribute("data-q-match-left").split(":").map(Number);
+          const q = form.questions[qi];
+          if (q.matchPairs?.[pi]) {
+            q.matchPairs[pi].left = e.target.value;
+            q.correctAnswer = serializeMatchingCorrect(q.matchPairs);
+          }
+        };
+      });
+      document.querySelectorAll("[data-q-match-right]").forEach((inp) => {
+        inp.oninput = (e) => {
+          const [qi, pi] = inp.getAttribute("data-q-match-right").split(":").map(Number);
+          const q = form.questions[qi];
+          if (q.matchPairs?.[pi]) {
+            q.matchPairs[pi].right = e.target.value;
+            q.correctAnswer = serializeMatchingCorrect(q.matchPairs);
+          }
+        };
+      });
+      document.querySelectorAll("[data-q-match-limg]").forEach((inp) => {
+        inp.oninput = (e) => {
+          const [qi, pi] = inp.getAttribute("data-q-match-limg").split(":").map(Number);
+          if (form.questions[qi]?.matchPairs?.[pi]) {
+            form.questions[qi].matchPairs[pi].leftImage = e.target.value;
+          }
+        };
+      });
+      document.querySelectorAll("[data-q-match-rimg]").forEach((inp) => {
+        inp.oninput = (e) => {
+          const [qi, pi] = inp.getAttribute("data-q-match-rimg").split(":").map(Number);
+          if (form.questions[qi]?.matchPairs?.[pi]) {
+            form.questions[qi].matchPairs[pi].rightImage = e.target.value;
+          }
+        };
+      });
+      document.querySelectorAll("[data-q-match-lfile]").forEach((inp) => {
+        inp.onchange = async (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const [qi, pi] = inp.getAttribute("data-q-match-lfile").split(":").map(Number);
+          try {
+            const dataUrl = await compressImageFile(file, 220, 0.72);
+            const pair = form.questions[qi]?.matchPairs?.[pi];
+            if (pair) {
+              pair.leftImage = dataUrl;
+              if (!pair.left.trim()) pair.left = `Hình ${String.fromCharCode(65 + pi)}`;
+              form.questions[qi].correctAnswer = serializeMatchingCorrect(form.questions[qi].matchPairs);
+            }
+            sfx.click();
+            redrawEditor();
+          } catch (err) {
+            showAlert("Lỗi tải hình ảnh", err.message);
+          } finally {
+            e.target.value = "";
+          }
+        };
+      });
+      document.querySelectorAll("[data-q-match-rfile]").forEach((inp) => {
+        inp.onchange = async (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const [qi, pi] = inp.getAttribute("data-q-match-rfile").split(":").map(Number);
+          try {
+            const dataUrl = await compressImageFile(file, 220, 0.72);
+            const pair = form.questions[qi]?.matchPairs?.[pi];
+            if (pair) {
+              pair.rightImage = dataUrl;
+              if (!pair.right.trim()) pair.right = `Ý nghĩa ${pi + 1}`;
+              form.questions[qi].correctAnswer = serializeMatchingCorrect(form.questions[qi].matchPairs);
+            }
+            sfx.click();
+            redrawEditor();
+          } catch (err) {
+            showAlert("Lỗi tải hình ảnh", err.message);
+          } finally {
+            e.target.value = "";
+          }
+        };
+      });
+      document.querySelectorAll("[data-q-match-ldel]").forEach((btn) => {
+        btn.onclick = () => {
+          const [qi, pi] = btn.getAttribute("data-q-match-ldel").split(":").map(Number);
+          if (form.questions[qi]?.matchPairs?.[pi]) {
+            form.questions[qi].matchPairs[pi].leftImage = "";
+            redrawEditor();
+          }
+        };
+      });
+      document.querySelectorAll("[data-q-match-rdel]").forEach((btn) => {
+        btn.onclick = () => {
+          const [qi, pi] = btn.getAttribute("data-q-match-rdel").split(":").map(Number);
+          if (form.questions[qi]?.matchPairs?.[pi]) {
+            form.questions[qi].matchPairs[pi].rightImage = "";
+            redrawEditor();
+          }
+        };
+      });
     }
 
     // --- VIEW 3: TEACHER LOBBY ---
@@ -3268,6 +3763,95 @@
         } else {
           optionsBoardHtml = `<div class="flex justify-center py-2"><div class="px-5 py-2.5 rounded-2xl bg-white/10 border border-white/25 text-amber-200 font-bold text-sm">✍️ Học sinh đang nhập câu trả lời ngắn trên máy cá nhân...</div></div>`;
         }
+      } else if (qPub.type === "matching") {
+        const mLeft = qPub.matchLeft || [];
+        const mRight = qPub.matchRight || [];
+        const revealPairsMap = {};
+        const revealRightToLeft = {};
+
+        if (r.status === "question_reveal" && r.revealedAnswer?.correctAnswer) {
+          const truePairs = String(r.revealedAnswer.correctAnswer)
+            .split("||")
+            .map((seg) => {
+              const sep = seg.indexOf("=>");
+              if (sep < 0) return null;
+              return { l: normalizeAnswer(seg.slice(0, sep)), r: normalizeAnswer(seg.slice(sep + 2)) };
+            })
+            .filter(Boolean);
+          const usedRight = new Set();
+          mLeft.forEach((lItem, lIdx) => {
+            const match = truePairs.find((tp) => tp.l === normalizeAnswer(lItem.text));
+            if (match) {
+              const rIdx = mRight.findIndex((rItem, idx) => !usedRight.has(idx) && normalizeAnswer(rItem.text) === match.r);
+              if (rIdx >= 0) {
+                revealPairsMap[lIdx] = rIdx;
+                revealRightToLeft[rIdx] = lIdx;
+                usedRight.add(rIdx);
+              }
+            }
+          });
+        }
+
+        const renderThumbSmall = (imgStr) => {
+          if (!imgStr) return "";
+          return isImageSource(imgStr)
+            ? `<div class="w-11 h-10 rounded-lg bg-white border border-slate-200 p-0.5 flex items-center justify-center shrink-0"><img src="${escapeHtml(imgStr)}" onload="window.dispatchEvent(new Event('resize'))" alt="" class="max-w-full max-h-full object-contain" /></div>`
+            : `<div class="w-11 h-10 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-2xl shrink-0">${escapeHtml(imgStr)}</div>`;
+        };
+
+        optionsBoardHtml = `
+          <div class="bg-white/95 text-slate-900 rounded-2xl p-3 sm:p-4 shadow-inner border border-sky-200 mt-1">
+            <div class="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-dashed border-slate-200 text-xs font-extrabold">
+              <span class="text-sky-700">${
+                r.status === "question_reveal"
+                  ? "✨ Đáp án nối đúng giữa Cột A và Cột B:"
+                  : "🔗 Học sinh đang nối thẻ Cột A với Cột B trên máy cá nhân..."
+              }</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800">${mLeft.length} cặp nối</span>
+            </div>
+            <div id="teacher-matching-board" data-matching-board="1" data-pairs-json="${escapeHtml(JSON.stringify(revealPairsMap))}" class="relative">
+              <svg data-matching-svg="1" class="absolute inset-0 w-full h-full pointer-events-none z-20" style="overflow:visible;"></svg>
+              <div class="grid grid-cols-2 gap-10 sm:gap-16 relative z-10">
+                <div class="space-y-2.5">
+                  <div class="py-1.5 rounded-xl bg-sky-100 border border-sky-200 text-sky-900 font-black text-xs text-center tracking-wide">CỘT A</div>
+                  ${mLeft
+                    .map((item, lIdx) => {
+                      const isRev = revealPairsMap[lIdx] !== undefined;
+                      const pal = MATCH_COLORS[lIdx % MATCH_COLORS.length];
+                      const styleStr = isRev ? `border-color:${pal.border};background:${pal.bg};` : "";
+                      const dotStyle = isRev ? `background:${pal.stroke};border-color:${pal.stroke};` : "";
+                      return `
+                        <div class="relative flex items-center gap-2.5 p-2.5 rounded-xl border-2 border-slate-200 bg-slate-50/70 transition-all" style="${styleStr}">
+                          ${renderThumbSmall(item.image)}
+                          <div class="text-xs sm:text-sm font-extrabold text-slate-800 leading-snug">
+                            <span class="font-black text-sky-700 mr-1">${escapeHtml(item.labelLetter || String.fromCharCode(97 + lIdx))})</span>${escapeHtml(item.text)}
+                          </div>
+                          <span data-dot-left="${lIdx}" class="w-3.5 h-3.5 rounded-full border-2 border-slate-300 bg-white absolute -right-2 top-1/2 -translate-y-1/2 z-30" style="${dotStyle}"></span>
+                        </div>`;
+                    })
+                    .join("")}
+                </div>
+                <div class="space-y-2.5">
+                  <div class="py-1.5 rounded-xl bg-amber-100 border border-amber-200 text-amber-900 font-black text-xs text-center tracking-wide">CỘT B</div>
+                  ${mRight
+                    .map((item, rIdx) => {
+                      const matchedL = revealRightToLeft[rIdx];
+                      const isRev = matchedL !== undefined;
+                      const pal = isRev ? MATCH_COLORS[matchedL % MATCH_COLORS.length] : null;
+                      const styleStr = isRev ? `border-color:${pal.border};background:${pal.bg};` : "";
+                      const dotStyle = isRev ? `background:${pal.stroke};border-color:${pal.stroke};` : "";
+                      return `
+                        <div class="relative flex items-center gap-2.5 p-2.5 rounded-xl border-2 border-slate-200 bg-slate-50/70 transition-all" style="${styleStr}">
+                          <span data-dot-right="${rIdx}" class="w-3.5 h-3.5 rounded-full border-2 border-slate-300 bg-white absolute -left-2 top-1/2 -translate-y-1/2 z-30" style="${dotStyle}"></span>
+                          ${renderThumbSmall(item.image)}
+                          <div class="text-xs sm:text-sm font-extrabold text-slate-800 leading-snug">${escapeHtml(item.text)}</div>
+                        </div>`;
+                    })
+                    .join("")}
+                </div>
+              </div>
+            </div>
+          </div>`;
       } else if (qPub.type === "image_choice") {
         optionsBoardHtml = `
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-2">
@@ -3551,6 +4135,10 @@
           if (p) showInspectStudentModal(p);
         };
       });
+
+      if (qPub.type === "matching") {
+        scheduleRedrawAllMatchingBoards();
+      }
     }
 
     // --- VIEW 5: TEACHER SUMMARY & AWARD CEREMONY ---
@@ -3823,6 +4411,9 @@
       if (state.lastRenderedStudentQKey !== qKey) {
         state.studentMultiPicks = [];
         state.studentScramblePickedIdx = [];
+        state.studentMatchSelectedSide = null;
+        state.studentMatchSelectedIdx = null;
+        state.studentMatchPairs = {};
       }
 
       // Prevent background updates from classmates from interrupting student typing/tapping on mobile
@@ -3950,6 +4541,125 @@
                     </button>`;
                 })
                 .join("")}
+            </div>`;
+        } else if (qPub.type === "matching") {
+          const mLeft = qPub.matchLeft || [];
+          const mRight = qPub.matchRight || [];
+          const pairsMap = state.studentMatchPairs || {};
+          const rightToLeft = {};
+          Object.entries(pairsMap).forEach(([lKey, rVal]) => {
+            if (rVal !== null && rVal !== undefined) rightToLeft[rVal] = Number(lKey);
+          });
+          const connectedCount = Object.keys(pairsMap).length;
+          const totalPairs = mLeft.length;
+          const allConnected = totalPairs > 0 && connectedCount === totalPairs;
+
+          const renderMatchThumb = (imgStr) => {
+            if (!imgStr) return "";
+            return isImageSource(imgStr)
+              ? `<div class="w-14 h-12 sm:w-16 sm:h-14 rounded-xl bg-white border border-slate-200 p-1 flex items-center justify-center shrink-0 shadow-sm"><img src="${escapeHtml(imgStr)}" onload="window.dispatchEvent(new Event('resize'))" alt="" class="max-w-full max-h-full object-contain" /></div>`
+              : `<div class="w-14 h-12 sm:w-16 sm:h-14 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-3xl sm:text-4xl shrink-0 shadow-sm">${escapeHtml(imgStr)}</div>`;
+          };
+
+          interactionHtml = `
+            <div class="flex-1 flex flex-col gap-3">
+              <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-lg border-2 border-sky-200/80">
+                <!-- Thanh hướng dẫn & nút Nối lại giống mẫu -->
+                <div class="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-dashed border-slate-200">
+                  <div class="text-xs sm:text-sm font-bold text-sky-700 leading-snug">
+                    🎯 Nháy chọn 1 thẻ ở <b class="font-black text-sky-900">Cột A</b> rồi nháy chọn thẻ tương ứng ở <b class="font-black text-sky-900">Cột B</b> để vẽ đường nối màu sắc.
+                  </div>
+                  <button type="button" id="btn-match-reset" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 font-extrabold text-xs sm:text-sm border border-slate-300 shadow-sm transition-colors shrink-0">
+                    <span class="w-5 h-5 rounded-md bg-sky-500 text-white flex items-center justify-center text-[11px]"><i class="fa-solid fa-rotate-right"></i></span>
+                    Nối lại câu này
+                  </button>
+                </div>
+
+                <!-- Khu vực 2 cột & lớp vẽ đường nối SVG -->
+                <div id="student-matching-board" data-matching-board="1" data-pairs-json="${escapeHtml(JSON.stringify(pairsMap))}" class="relative mt-4">
+                  <svg data-matching-svg="1" class="absolute inset-0 w-full h-full pointer-events-none z-20" style="overflow:visible;"></svg>
+                  <div class="grid grid-cols-2 gap-10 sm:gap-20 relative z-10 items-start">
+                    <!-- CỘT A -->
+                    <div class="space-y-3.5">
+                      <div class="py-2 rounded-xl bg-sky-100/90 border border-sky-200 text-sky-900 font-black text-xs sm:text-sm text-center tracking-wide">
+                        CỘT A
+                      </div>
+                      ${mLeft
+                        .map((item, lIdx) => {
+                          const isConnected = pairsMap[lIdx] !== undefined;
+                          const isSelected = state.studentMatchSelectedSide === "left" && state.studentMatchSelectedIdx === lIdx;
+                          const pal = MATCH_COLORS[lIdx % MATCH_COLORS.length];
+                          const styleStr = isConnected
+                            ? `border-color:${pal.border};background:${pal.bg};`
+                            : isSelected
+                            ? `border-color:${pal.border};background:${pal.bg};box-shadow:0 0 0 4px ${pal.border}33;`
+                            : "";
+                          const dotStyle = isConnected || isSelected
+                            ? `background:${pal.stroke};border-color:${pal.stroke};`
+                            : "";
+                          return `
+                            <div data-match-left="${lIdx}" class="cursor-pointer select-none relative flex items-center gap-2.5 sm:gap-3 p-3 sm:p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-sky-400 transition-all shadow-sm min-h-[72px]" style="${styleStr}">
+                              ${
+                                isConnected
+                                  ? `<button type="button" data-unmatch-left="${lIdx}" title="Hủy đường nối này" class="w-6 h-6 rounded-full bg-slate-600 hover:bg-slate-800 text-white text-xs flex items-center justify-center shadow absolute -top-2.5 right-2.5 z-30"><i class="fa-solid fa-xmark"></i></button>`
+                                  : ""
+                              }
+                              ${renderMatchThumb(item.image)}
+                              <div class="text-sm sm:text-base font-extrabold text-slate-800 leading-snug break-words">
+                                <span class="font-black text-sky-700 mr-1">${escapeHtml(item.labelLetter || String.fromCharCode(97 + lIdx))})</span>${escapeHtml(item.text)}
+                              </div>
+                              <span data-dot-left="${lIdx}" class="w-4 h-4 rounded-full border-2 border-slate-300 bg-white absolute -right-2 top-1/2 -translate-y-1/2 z-30 transition-colors" style="${dotStyle}"></span>
+                            </div>`;
+                        })
+                        .join("")}
+                    </div>
+
+                    <!-- CỘT B -->
+                    <div class="space-y-3.5">
+                      <div class="py-2 rounded-xl bg-amber-100/90 border border-amber-200 text-amber-900 font-black text-xs sm:text-sm text-center tracking-wide">
+                        CỘT B
+                      </div>
+                      ${mRight
+                        .map((item, rIdx) => {
+                          const matchedL = rightToLeft[rIdx];
+                          const isConnected = matchedL !== undefined;
+                          const isSelected = state.studentMatchSelectedSide === "right" && state.studentMatchSelectedIdx === rIdx;
+                          const pal = isConnected ? MATCH_COLORS[matchedL % MATCH_COLORS.length] : null;
+                          const styleStr = isConnected
+                            ? `border-color:${pal.border};background:${pal.bg};`
+                            : isSelected
+                            ? "border-color:#f59e0b;background:#fffbeb;box-shadow:0 0 0 4px rgba(245,158,11,0.25);"
+                            : "";
+                          const dotStyle = isConnected
+                            ? `background:${pal.stroke};border-color:${pal.stroke};`
+                            : isSelected
+                            ? "background:#f59e0b;border-color:#f59e0b;"
+                            : "";
+                          return `
+                            <div data-match-right="${rIdx}" class="cursor-pointer select-none relative flex items-center gap-2.5 sm:gap-3 p-3 sm:p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-amber-400 transition-all shadow-sm min-h-[72px]" style="${styleStr}">
+                              ${
+                                isConnected
+                                  ? `<button type="button" data-unmatch-right="${rIdx}" title="Hủy đường nối này" class="w-6 h-6 rounded-full bg-slate-600 hover:bg-slate-800 text-white text-xs flex items-center justify-center shadow absolute -top-2.5 right-2.5 z-30"><i class="fa-solid fa-xmark"></i></button>`
+                                  : ""
+                              }
+                              <span data-dot-right="${rIdx}" class="w-4 h-4 rounded-full border-2 border-slate-300 bg-white absolute -left-2 top-1/2 -translate-y-1/2 z-30 transition-colors" style="${dotStyle}"></span>
+                              ${renderMatchThumb(item.image)}
+                              <div class="text-sm sm:text-base font-extrabold text-slate-800 leading-snug break-words">${escapeHtml(item.text)}</div>
+                            </div>`;
+                        })
+                        .join("")}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <button type="button" id="btn-submit-matching" ${!allConnected ? "disabled" : ""} class="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 disabled:opacity-45 text-white font-black text-lg sm:text-xl shadow-lg border-b-4 border-teal-800 active:border-b-0 active:translate-y-1 transition-all">
+                <i class="fa-solid fa-paper-plane mr-2"></i> ${
+                  allConnected
+                    ? `GỬI BÀI NỐI (Đủ ${connectedCount}/${totalPairs} cặp)`
+                    : `Hãy nối đủ ${totalPairs} cặp để gửi bài (đã nối ${connectedCount}/${totalPairs})`
+                }
+              </button>
             </div>`;
         } else if (qPub.type === "multi_select") {
           interactionHtml = `
@@ -4175,6 +4885,114 @@
           const word = state.studentScramblePickedIdx.map((i) => tiles[i]).join("");
           if (word) handleStudentSubmitAnswer(word);
         };
+      }
+
+      // Bindings cho dạng câu hỏi Nối cột A – cột B (matching)
+      const connectMatchPair = (lIdx, rIdx) => {
+        const nextMap = { ...(state.studentMatchPairs || {}) };
+        // Đảm bảo nối 1-1: xóa liên kết cũ nếu rIdx đã được nối với thẻ khác
+        Object.keys(nextMap).forEach((k) => {
+          if (nextMap[k] === rIdx) delete nextMap[k];
+        });
+        nextMap[lIdx] = rIdx;
+        state.studentMatchPairs = nextMap;
+        state.studentMatchSelectedSide = null;
+        state.studentMatchSelectedIdx = null;
+        sfx.click();
+        renderStudentGameView(root, true);
+      };
+
+      root.querySelectorAll("[data-unmatch-left]").forEach((btn) => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          const lIdx = Number(btn.getAttribute("data-unmatch-left"));
+          const nextMap = { ...(state.studentMatchPairs || {}) };
+          delete nextMap[lIdx];
+          state.studentMatchPairs = nextMap;
+          state.studentMatchSelectedSide = null;
+          state.studentMatchSelectedIdx = null;
+          sfx.click();
+          renderStudentGameView(root, true);
+        };
+      });
+      root.querySelectorAll("[data-unmatch-right]").forEach((btn) => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          const rIdx = Number(btn.getAttribute("data-unmatch-right"));
+          const nextMap = { ...(state.studentMatchPairs || {}) };
+          Object.keys(nextMap).forEach((k) => {
+            if (nextMap[k] === rIdx) delete nextMap[k];
+          });
+          state.studentMatchPairs = nextMap;
+          state.studentMatchSelectedSide = null;
+          state.studentMatchSelectedIdx = null;
+          sfx.click();
+          renderStudentGameView(root, true);
+        };
+      });
+      root.querySelectorAll("[data-match-left]").forEach((card) => {
+        card.onclick = () => {
+          const lIdx = Number(card.getAttribute("data-match-left"));
+          if (state.studentMatchSelectedSide === "right" && state.studentMatchSelectedIdx !== null) {
+            connectMatchPair(lIdx, state.studentMatchSelectedIdx);
+          } else if (state.studentMatchSelectedSide === "left" && state.studentMatchSelectedIdx === lIdx) {
+            state.studentMatchSelectedSide = null;
+            state.studentMatchSelectedIdx = null;
+            sfx.click();
+            renderStudentGameView(root, true);
+          } else {
+            state.studentMatchSelectedSide = "left";
+            state.studentMatchSelectedIdx = lIdx;
+            sfx.click();
+            renderStudentGameView(root, true);
+          }
+        };
+      });
+      root.querySelectorAll("[data-match-right]").forEach((card) => {
+        card.onclick = () => {
+          const rIdx = Number(card.getAttribute("data-match-right"));
+          if (state.studentMatchSelectedSide === "left" && state.studentMatchSelectedIdx !== null) {
+            connectMatchPair(state.studentMatchSelectedIdx, rIdx);
+          } else if (state.studentMatchSelectedSide === "right" && state.studentMatchSelectedIdx === rIdx) {
+            state.studentMatchSelectedSide = null;
+            state.studentMatchSelectedIdx = null;
+            sfx.click();
+            renderStudentGameView(root, true);
+          } else {
+            state.studentMatchSelectedSide = "right";
+            state.studentMatchSelectedIdx = rIdx;
+            sfx.click();
+            renderStudentGameView(root, true);
+          }
+        };
+      });
+      const btnMatchReset = document.getElementById("btn-match-reset");
+      if (btnMatchReset) {
+        btnMatchReset.onclick = () => {
+          sfx.click();
+          state.studentMatchPairs = {};
+          state.studentMatchSelectedSide = null;
+          state.studentMatchSelectedIdx = null;
+          renderStudentGameView(root, true);
+        };
+      }
+      const btnSubmitMatch = document.getElementById("btn-submit-matching");
+      if (btnSubmitMatch) {
+        btnSubmitMatch.onclick = () => {
+          const mLeft = r.currentQuestionPublic?.matchLeft || [];
+          const mRight = r.currentQuestionPublic?.matchRight || [];
+          const pairsMap = state.studentMatchPairs || {};
+          if (mLeft.length === 0 || Object.keys(pairsMap).length < mLeft.length) return;
+          const ansParts = mLeft.map((lItem, lIdx) => {
+            const rIdx = pairsMap[lIdx];
+            const rItem = mRight[rIdx];
+            return `${lItem.text}=>${rItem ? rItem.text : ""}`;
+          });
+          handleStudentSubmitAnswer(ansParts.join("||"));
+        };
+      }
+      if (r.currentQuestionPublic?.type === "matching") {
+        scheduleRedrawAllMatchingBoards();
       }
 
       const btnHome = document.getElementById("btn-student-home");
