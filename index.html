@@ -4793,10 +4793,172 @@
     }
 
     // --- VIEW 7: STUDENT LIVE GAME SCREEN ---
+    function showStudentImageZoomModal(imgSrc, caption = "") {
+      if (!imgSrc) return;
+      const root = document.getElementById("modal-root");
+      root.innerHTML = `
+        <div class="bg-white rounded-3xl p-4 sm:p-5 max-w-3xl w-full shadow-2xl border-4 border-sky-300 space-y-3 animate-pop">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-black text-slate-900 text-base sm:text-lg truncate">
+              <i class="fa-solid fa-magnifying-glass-plus text-sky-600 mr-1.5"></i>${escapeHtml(caption || "Xem phóng to hình ảnh")}
+            </h3>
+            <button id="zoom-modal-close" type="button" class="px-4 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 font-black text-sm shrink-0">
+              <i class="fa-solid fa-xmark mr-1"></i>Đóng
+            </button>
+          </div>
+          <div class="bg-slate-50 rounded-2xl border border-slate-200 p-3 flex items-center justify-center max-h-[72vh] overflow-auto">
+            <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(caption)}" class="max-h-[66vh] max-w-full object-contain rounded-xl shadow-sm bg-white p-1" />
+          </div>
+        </div>`;
+      root.classList.remove("hidden");
+      const closeZoom = () => {
+        root.onclick = null;
+        closeModal();
+      };
+      document.getElementById("zoom-modal-close").onclick = closeZoom;
+      root.onclick = (e) => {
+        if (e.target === root) closeZoom();
+      };
+    }
+
+    function renderStudentLeaderboardInnerHTML() {
+      const r = state.roomData;
+      const players = state.roomPlayers || [];
+      const myUid = state.user?.uid;
+      const myIdx = players.findIndex((p) => p.uid === myUid);
+      const myRank = myIdx >= 0 ? myIdx + 1 : 1;
+      const topScore = players[0]?.score || 0;
+
+      const isQuestionLive = r && (r.status === "question_active" || r.status === "paused");
+      const isReveal = r && r.status === "question_reveal";
+      const qAnswers = r && r.currentQuestionIndex >= 0
+        ? state.roomAnswers.filter((a) => a.qIndex === r.currentQuestionIndex)
+        : [];
+      const answeredUidSet = new Set(qAnswers.map((a) => a.uid));
+
+      const middleStatLabel = isQuestionLive
+        ? "Đã gửi bài"
+        : isReveal
+        ? "Đúng câu này"
+        : "Sĩ số lớp";
+      const middleStatVal = isQuestionLive
+        ? `${qAnswers.length}/${players.length}`
+        : isReveal
+        ? `${r.revealedAnswer?.stats?.correct ?? 0}/${players.length}`
+        : `${players.length}`;
+
+      const medals = ["🥇", "🥈", "🥉"];
+
+      const rowsHtml =
+        players.length === 0
+          ? `<div class="text-center py-6 text-slate-400 font-bold text-xs">Chưa có bạn nào trong phòng.</div>`
+          : players
+              .map((p, idx) => {
+                const isMe = p.uid === myUid;
+                const rankBadge = idx < 3
+                  ? `<span class="text-lg leading-none w-7 text-center shrink-0">${medals[idx]}</span>`
+                  : `<span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-black text-xs flex items-center justify-center shrink-0">#${idx + 1}</span>`;
+
+                let avatarStatus = "idle";
+                let statusPill = "";
+                if (isQuestionLive) {
+                  const hasSent = answeredUidSet.has(p.uid);
+                  avatarStatus = hasSent ? "answered" : "idle";
+                  statusPill = hasSent
+                    ? `<span class="px-1.5 py-0.5 rounded-md bg-sky-100 text-sky-700 font-extrabold text-[10px]">⚡ Đã gửi</span>`
+                    : `<span class="px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800 font-bold text-[10px]">💭 Đang làm</span>`;
+                } else if (isReveal) {
+                  avatarStatus = p.lastResult || "timeout";
+                  if (p.lastResult === "correct") {
+                    statusPill = `<span class="px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-700 font-black text-[10px]">✅ +${p.lastPointsEarned || 0}</span>`;
+                  } else if (p.lastResult === "wrong") {
+                    statusPill = `<span class="px-1.5 py-0.5 rounded-md bg-rose-100 text-rose-700 font-bold text-[10px]">❌ Sai</span>`;
+                  } else {
+                    statusPill = `<span class="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 font-bold text-[10px]">⏰ Hết giờ</span>`;
+                  }
+                }
+
+                const rowCls = isMe
+                  ? "bg-sky-50 border-sky-400 ring-2 ring-sky-200 shadow-sm"
+                  : idx === 0
+                  ? "bg-amber-50/90 border-amber-300"
+                  : idx === 1
+                  ? "bg-slate-50 border-slate-200"
+                  : idx === 2
+                  ? "bg-orange-50/70 border-orange-200"
+                  : "bg-white border-slate-100";
+
+                return `
+                  <div class="flex items-center gap-2 p-2 rounded-2xl border-2 transition-all ${rowCls}">
+                    ${rankBadge}
+                    <div class="w-10 h-11 overflow-hidden flex items-end justify-center shrink-0">
+                      <div class="scale-[0.68] origin-bottom">${renderStudentAvatarSVG(p.avatarId, avatarStatus, "sm")}</div>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                      <div class="flex items-center gap-1">
+                        <span class="font-black text-xs sm:text-sm text-slate-900 truncate">${escapeHtml(p.name)}</span>
+                        ${isMe ? `<span class="px-1.5 py-0.5 rounded-full bg-sky-600 text-white font-black text-[9px] shrink-0">EM</span>` : ""}
+                      </div>
+                      <div class="flex flex-wrap items-center gap-1 mt-0.5">
+                        <span class="text-[10px] font-bold text-slate-500">Đúng ${p.correctCount || 0}</span>
+                        ${p.streak >= 2 ? `<span class="text-[10px] font-extrabold text-orange-600">🔥${p.streak}</span>` : ""}
+                        ${statusPill}
+                      </div>
+                    </div>
+                    <div class="text-right shrink-0">
+                      <div class="font-black text-sm sm:text-base text-amber-700">${p.score || 0}<span class="text-[10px] font-bold text-amber-600 ml-0.5">đ</span></div>
+                    </div>
+                  </div>`;
+              })
+              .join("");
+
+      return `
+        <div class="flex items-center justify-between gap-2 pb-3 border-b border-amber-200">
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center shadow-sm text-sm">
+              <i class="fa-solid fa-ranking-star"></i>
+            </div>
+            <div>
+              <h3 class="font-black text-amber-950 text-sm sm:text-base leading-tight">Bảng Xếp Hạng Lớp</h3>
+              <p class="text-[11px] font-bold text-amber-700">Cập nhật thi đua trực tiếp</p>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 font-black text-xs">${players.length} bạn</span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-1.5 my-3 text-center">
+          <div class="bg-sky-50 border border-sky-200 rounded-xl p-2">
+            <div class="text-[10px] font-extrabold text-sky-700 uppercase">Hạng của em</div>
+            <div class="text-base font-black text-sky-900">#${myRank}/${Math.max(1, players.length)}</div>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2">
+            <div class="text-[10px] font-extrabold text-emerald-700 uppercase">${middleStatLabel}</div>
+            <div class="text-base font-black text-emerald-900">${middleStatVal}</div>
+          </div>
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-2">
+            <div class="text-[10px] font-extrabold text-amber-700 uppercase">Dẫn đầu</div>
+            <div class="text-base font-black text-amber-900">${topScore}đ</div>
+          </div>
+        </div>
+
+        <div class="space-y-2 max-h-[380px] lg:max-h-[540px] overflow-y-auto pr-1">
+          ${rowsHtml}
+        </div>`;
+    }
+
     function updateStudentHeaderOnly() {
       const myPlayer = state.roomPlayers.find((p) => p.uid === state.user?.uid);
+      const myIdx = state.roomPlayers.findIndex((p) => p.uid === state.user?.uid);
+      const myRank = myIdx >= 0 ? myIdx + 1 : 1;
+
       const scoreEl = document.getElementById("student-score-val");
       if (scoreEl && myPlayer) scoreEl.textContent = myPlayer.score || 0;
+
+      const rankEl = document.getElementById("student-rank-badge");
+      if (rankEl) rankEl.textContent = `Hạng #${myRank}/${Math.max(1, state.roomPlayers.length)}`;
+
+      const lbEl = document.getElementById("student-live-leaderboard");
+      if (lbEl) lbEl.innerHTML = renderStudentLeaderboardInnerHTML();
     }
 
     function renderStudentGameView(root, forceRedraw = false) {
@@ -4877,8 +5039,13 @@
         const pct = Math.min(100, (state.remainingSec / (qPub.timeLimit || 20)) * 100);
         const mediaHtml = qPub.image
           ? isImageSource(qPub.image)
-            ? `<img src="${escapeHtml(qPub.image)}" onerror="this.style.display='none'" alt="Minh họa" class="max-h-40 rounded-2xl shadow bg-white p-1 mx-auto object-contain" />`
-            : `<div class="text-5xl">${escapeHtml(qPub.image)}</div>`
+            ? `<div class="relative inline-block mx-auto">
+                 <img src="${escapeHtml(qPub.image)}" onerror="this.style.display='none'" alt="Minh họa" data-zoom-img="${escapeHtml(qPub.image)}" data-zoom-caption="Hình minh họa câu hỏi" class="cursor-zoom-in max-h-32 sm:max-h-36 max-w-full rounded-2xl shadow-sm bg-white p-1 border border-slate-200 mx-auto object-contain" />
+                 <button type="button" data-zoom-img="${escapeHtml(qPub.image)}" data-zoom-caption="Hình minh họa câu hỏi" title="Phóng to hình ảnh" class="absolute -top-2.5 -right-2.5 px-2 py-0.5 rounded-full bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-extrabold shadow border-2 border-white">
+                   <i class="fa-solid fa-magnifying-glass-plus mr-0.5"></i>Phóng to
+                 </button>
+               </div>`
+            : `<div class="text-4xl sm:text-5xl">${escapeHtml(qPub.image)}</div>`
           : "";
 
         let interactionHtml = "";
@@ -4955,19 +5122,39 @@
             "border-amber-400 bg-amber-50 hover:bg-amber-100",
             "border-emerald-400 bg-emerald-50 hover:bg-emerald-100",
           ];
+          const badgeColors = [
+            "bg-rose-500 text-white",
+            "bg-sky-500 text-white",
+            "bg-amber-500 text-white",
+            "bg-emerald-500 text-white",
+          ];
           interactionHtml = `
-            <div class="grid grid-cols-2 gap-3 sm:gap-4 flex-1">
+            <div class="grid grid-cols-2 gap-2.5 sm:gap-3 flex-1">
               ${(qPub.options || [])
                 .map((opt, idx) => {
                   const { media, label } = parseImageChoiceOption(opt);
-                  const mediaEl = isImageSource(media)
-                    ? `<img src="${escapeHtml(media)}" onerror="this.src='https://placehold.co/96x96/e2e8f0/475569?text=IMG'" alt="${escapeHtml(label)}" class="h-24 w-28 object-contain bg-white p-1 rounded-2xl shadow" />`
-                    : `<div class="text-6xl">${escapeHtml(media)}</div>`;
+                  const letter = ["A", "B", "C", "D"][idx] || idx + 1;
+                  const isRealImg = isImageSource(media);
+                  const mediaEl = isRealImg
+                    ? `<div class="w-full h-24 sm:h-28 rounded-xl bg-white p-1.5 shadow-inner border border-slate-200/80 flex items-center justify-center overflow-hidden">
+                         <img src="${escapeHtml(media)}" onerror="this.src='https://placehold.co/160x160/e2e8f0/475569?text=IMG'" alt="${escapeHtml(label)}" class="max-h-full max-w-full object-contain" />
+                       </div>`
+                    : `<div class="text-5xl sm:text-6xl py-1">${escapeHtml(media)}</div>`;
                   return `
-                    <button type="button" data-pick-opt="${idx}" class="p-4 rounded-3xl border-4 shadow-lg active:scale-95 transition-all flex flex-col items-center justify-center gap-2 ${cardColors[idx % 4]}">
+                    <div role="button" tabindex="0" data-pick-opt="${idx}" class="cursor-pointer relative p-2.5 sm:p-3 rounded-2xl border-[3px] shadow-md active:scale-[0.98] transition-all flex flex-col items-center justify-between gap-1.5 ${cardColors[idx % 4]}">
+                      <div class="w-full flex items-center justify-between gap-1.5">
+                        <span class="w-7 h-7 rounded-lg font-black text-sm flex items-center justify-center shadow-sm ${badgeColors[idx % 4]}">${letter}</span>
+                        ${
+                          isRealImg
+                            ? `<button type="button" data-zoom-img="${escapeHtml(media)}" data-zoom-caption="Phương án ${letter}${label ? ": " + label : ""}" title="Phóng to hình này" class="px-2 py-0.5 rounded-lg bg-white/90 hover:bg-white text-slate-700 border border-slate-300 text-[11px] font-extrabold shadow-sm">
+                                 <i class="fa-solid fa-magnifying-glass-plus mr-0.5 text-sky-600"></i>Phóng to
+                               </button>`
+                            : ""
+                        }
+                      </div>
                       ${mediaEl}
-                      ${label ? `<span class="font-black text-slate-900 text-base sm:text-lg">${escapeHtml(label)}</span>` : ""}
-                    </button>`;
+                      ${label ? `<span class="font-black text-slate-900 text-sm sm:text-base text-center leading-tight">${escapeHtml(label)}</span>` : ""}
+                    </div>`;
                 })
                 .join("")}
             </div>`;
@@ -4983,10 +5170,15 @@
           const totalPairs = mLeft.length;
           const allConnected = totalPairs > 0 && connectedCount === totalPairs;
 
-          const renderMatchThumb = (imgStr) => {
+          const renderMatchThumb = (imgStr, captionLabel = "") => {
             if (!imgStr) return "";
             return isImageSource(imgStr)
-              ? `<div class="w-14 h-12 sm:w-16 sm:h-14 rounded-xl bg-white border border-slate-200 p-1 flex items-center justify-center shrink-0 shadow-sm"><img src="${escapeHtml(imgStr)}" onload="window.dispatchEvent(new Event('resize'))" alt="" class="max-w-full max-h-full object-contain" /></div>`
+              ? `<div class="relative w-16 h-14 sm:w-20 sm:h-16 rounded-xl bg-white border border-slate-200 p-1 flex items-center justify-center shrink-0 shadow-sm">
+                   <img src="${escapeHtml(imgStr)}" onload="window.dispatchEvent(new Event('resize'))" alt="" class="max-w-full max-h-full object-contain" />
+                   <button type="button" data-zoom-img="${escapeHtml(imgStr)}" data-zoom-caption="${escapeHtml(captionLabel)}" title="Phóng to hình" class="w-5 h-5 rounded-md bg-slate-900/75 hover:bg-slate-900 text-white text-[9px] flex items-center justify-center absolute bottom-0.5 right-0.5 shadow">
+                     <i class="fa-solid fa-magnifying-glass-plus"></i>
+                   </button>
+                 </div>`
               : `<div class="w-14 h-12 sm:w-16 sm:h-14 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-3xl sm:text-4xl shrink-0 shadow-sm">${escapeHtml(imgStr)}</div>`;
           };
 
@@ -5007,7 +5199,7 @@
                 <!-- Khu vực 2 cột & lớp vẽ đường nối SVG -->
                 <div id="student-matching-board" data-matching-board="1" data-pairs-json="${escapeHtml(JSON.stringify(pairsMap))}" class="relative mt-4">
                   <svg data-matching-svg="1" class="absolute inset-0 w-full h-full pointer-events-none z-20" style="overflow:visible;"></svg>
-                  <div class="grid grid-cols-2 gap-10 sm:gap-20 relative z-10 items-start">
+                  <div class="grid grid-cols-2 gap-8 sm:gap-16 relative z-10 items-start">
                     <!-- CỘT A -->
                     <div class="space-y-3.5">
                       <div class="py-2 rounded-xl bg-sky-100/90 border border-sky-200 text-sky-900 font-black text-xs sm:text-sm text-center tracking-wide">
@@ -5026,16 +5218,17 @@
                           const dotStyle = isConnected || isSelected
                             ? `background:${pal.stroke};border-color:${pal.stroke};`
                             : "";
+                          const letter = item.labelLetter || String.fromCharCode(97 + lIdx);
                           return `
-                            <div data-match-left="${lIdx}" class="cursor-pointer select-none relative flex items-center gap-2.5 sm:gap-3 p-3 sm:p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-sky-400 transition-all shadow-sm min-h-[72px]" style="${styleStr}">
+                            <div data-match-left="${lIdx}" class="cursor-pointer select-none relative flex flex-col sm:flex-row items-center gap-2.5 sm:gap-3 p-3 sm:p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-sky-400 transition-all shadow-sm min-h-[78px]" style="${styleStr}">
                               ${
                                 isConnected
                                   ? `<button type="button" data-unmatch-left="${lIdx}" title="Hủy đường nối này" class="w-6 h-6 rounded-full bg-slate-600 hover:bg-slate-800 text-white text-xs flex items-center justify-center shadow absolute -top-2.5 right-2.5 z-30"><i class="fa-solid fa-xmark"></i></button>`
                                   : ""
                               }
-                              ${renderMatchThumb(item.image)}
-                              <div class="text-sm sm:text-base font-extrabold text-slate-800 leading-snug break-words">
-                                <span class="font-black text-sky-700 mr-1">${escapeHtml(item.labelLetter || String.fromCharCode(97 + lIdx))})</span>${escapeHtml(item.text)}
+                              ${renderMatchThumb(item.image, `Cột A - ${letter}) ${item.text}`)}
+                              <div class="text-sm sm:text-base font-extrabold text-slate-800 leading-snug break-words text-center sm:text-left">
+                                <span class="font-black text-sky-700 mr-1">${escapeHtml(letter)})</span>${escapeHtml(item.text)}
                               </div>
                               <span data-dot-left="${lIdx}" class="w-4 h-4 rounded-full border-2 border-slate-300 bg-white absolute -right-2 top-1/2 -translate-y-1/2 z-30 transition-colors" style="${dotStyle}"></span>
                             </div>`;
@@ -5065,15 +5258,15 @@
                             ? "background:#f59e0b;border-color:#f59e0b;"
                             : "";
                           return `
-                            <div data-match-right="${rIdx}" class="cursor-pointer select-none relative flex items-center gap-2.5 sm:gap-3 p-3 sm:p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-amber-400 transition-all shadow-sm min-h-[72px]" style="${styleStr}">
+                            <div data-match-right="${rIdx}" class="cursor-pointer select-none relative flex flex-col sm:flex-row items-center gap-2.5 sm:gap-3 p-3 sm:p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-amber-400 transition-all shadow-sm min-h-[78px]" style="${styleStr}">
                               ${
                                 isConnected
                                   ? `<button type="button" data-unmatch-right="${rIdx}" title="Hủy đường nối này" class="w-6 h-6 rounded-full bg-slate-600 hover:bg-slate-800 text-white text-xs flex items-center justify-center shadow absolute -top-2.5 right-2.5 z-30"><i class="fa-solid fa-xmark"></i></button>`
                                   : ""
                               }
                               <span data-dot-right="${rIdx}" class="w-4 h-4 rounded-full border-2 border-slate-300 bg-white absolute -left-2 top-1/2 -translate-y-1/2 z-30 transition-colors" style="${dotStyle}"></span>
-                              ${renderMatchThumb(item.image)}
-                              <div class="text-sm sm:text-base font-extrabold text-slate-800 leading-snug break-words">${escapeHtml(item.text)}</div>
+                              ${renderMatchThumb(item.image, `Cột B - ${item.text}`)}
+                              <div class="text-sm sm:text-base font-extrabold text-slate-800 leading-snug break-words text-center sm:text-left">${escapeHtml(item.text)}</div>
                             </div>`;
                         })
                         .join("")}
@@ -5091,19 +5284,48 @@
               </button>
             </div>`;
         } else if (qPub.type === "multi_select") {
+          const hasAnyOptImg = (qPub.optionImages || []).some((img) => isImageSource(img));
           interactionHtml = `
             <div class="flex-1 flex flex-col gap-3">
               <div class="text-center text-xs sm:text-sm font-black text-indigo-800 bg-indigo-100 py-1.5 px-3 rounded-xl">
                 ☑️ Em hãy chọn TẤT CẢ các đáp án đúng rồi bấm nút GỬI ở bên dưới nhé!
               </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 flex-1">
+              <div class="grid grid-cols-2 gap-2.5 sm:gap-3 flex-1">
                 ${(qPub.options || [])
                   .map((opt, idx) => {
                     const checked = state.studentMultiPicks.includes(opt);
                     const optImg = qPub.optionImages?.[idx] || "";
-                    const optImgEl = isImageSource(optImg)
-                      ? `<img src="${escapeHtml(optImg)}" alt="" class="h-16 w-20 object-contain bg-white rounded-xl p-1 shrink-0 shadow" />`
-                      : "";
+                    const hasImg = isImageSource(optImg);
+                    const letter = ["A", "B", "C", "D"][idx] || idx + 1;
+                    if (hasAnyOptImg) {
+                      return `
+                        <div role="button" tabindex="0" data-toggle-multi="${idx}" class="cursor-pointer p-2.5 sm:p-3 rounded-2xl font-black text-sm sm:text-base shadow-md border-[3px] transition-all flex flex-col gap-1.5 text-left ${
+                          checked
+                            ? "bg-indigo-600 text-white border-indigo-900 scale-[1.01]"
+                            : "bg-white text-slate-800 border-slate-300 hover:border-indigo-400"
+                        }">
+                          <div class="flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 border-2 text-xs ${
+                              checked ? "bg-white text-indigo-700 border-white" : "bg-slate-100 text-slate-400 border-slate-300"
+                            }"><i class="fa-solid ${checked ? "fa-check" : "fa-square"}"></i></span>
+                            <span class="leading-tight flex-1 truncate">${escapeHtml(opt)}</span>
+                            ${
+                              hasImg
+                                ? `<button type="button" data-zoom-img="${escapeHtml(optImg)}" data-zoom-caption="Đáp án ${letter}: ${escapeHtml(opt)}" title="Phóng to hình" class="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-extrabold shrink-0">
+                                     <i class="fa-solid fa-magnifying-glass-plus text-sky-600"></i>
+                                   </button>`
+                                : ""
+                            }
+                          </div>
+                          ${
+                            hasImg
+                              ? `<div class="w-full h-24 sm:h-28 rounded-xl bg-white p-1.5 flex items-center justify-center border border-slate-200/80 shadow-inner overflow-hidden">
+                                   <img src="${escapeHtml(optImg)}" alt="${escapeHtml(opt)}" class="max-h-full max-w-full object-contain" />
+                                 </div>`
+                              : ""
+                          }
+                        </div>`;
+                    }
                     return `
                       <button type="button" data-toggle-multi="${idx}" class="min-h-[76px] p-3.5 rounded-3xl font-black text-lg shadow-md border-4 transition-all flex items-center gap-3 text-left ${
                         checked
@@ -5113,7 +5335,6 @@
                         <span class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border-2 ${
                           checked ? "bg-white text-indigo-700 border-white" : "bg-slate-100 text-slate-400 border-slate-300"
                         }"><i class="fa-solid ${checked ? "fa-check" : "fa-square"}"></i></span>
-                        ${optImgEl}
                         <span class="leading-tight">${escapeHtml(opt)}</span>
                       </button>`;
                   })
@@ -5130,18 +5351,40 @@
             "bg-amber-500 hover:bg-amber-400 border-amber-700",
             "bg-emerald-500 hover:bg-emerald-400 border-emerald-700",
           ];
+          const hasAnyOptImg = (qPub.optionImages || []).some((img) => isImageSource(img));
           interactionHtml = `
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 flex-1">
+            <div class="grid ${hasAnyOptImg ? "grid-cols-2 gap-2.5 sm:gap-3" : "grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4"} flex-1">
               ${(qPub.options || [])
                 .map((opt, idx) => {
                   const optImg = qPub.optionImages?.[idx] || "";
-                  const optImgEl = isImageSource(optImg)
-                    ? `<img src="${escapeHtml(optImg)}" alt="" class="h-20 w-24 object-contain bg-white rounded-xl p-1 shrink-0 shadow" />`
-                    : "";
+                  const hasImg = isImageSource(optImg);
+                  const letter = ["A", "B", "C", "D"][idx] || idx + 1;
+                  if (hasAnyOptImg) {
+                    return `
+                    <div role="button" tabindex="0" data-pick-opt="${idx}" class="cursor-pointer p-2.5 sm:p-3 rounded-2xl text-white font-black text-sm sm:text-base shadow-md border-b-[5px] active:border-b-0 active:translate-y-1 transition-all flex flex-col gap-1.5 text-left ${colors[idx % 4]}">
+                      <div class="flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-lg bg-white/25 flex items-center justify-center text-sm shrink-0">${letter}</span>
+                        <span class="leading-tight flex-1 truncate">${escapeHtml(opt)}</span>
+                        ${
+                          hasImg
+                            ? `<button type="button" data-zoom-img="${escapeHtml(optImg)}" data-zoom-caption="Đáp án ${letter}: ${escapeHtml(opt)}" title="Phóng to hình" class="px-2 py-0.5 rounded-lg bg-white/90 hover:bg-white text-slate-800 text-[11px] font-extrabold shadow-sm shrink-0">
+                                 <i class="fa-solid fa-magnifying-glass-plus text-sky-600"></i>
+                               </button>`
+                            : ""
+                        }
+                      </div>
+                      ${
+                        hasImg
+                          ? `<div class="w-full h-24 sm:h-28 rounded-xl bg-white p-1.5 flex items-center justify-center shadow-inner overflow-hidden">
+                               <img src="${escapeHtml(optImg)}" alt="${escapeHtml(opt)}" class="max-h-full max-w-full object-contain" />
+                             </div>`
+                          : ""
+                      }
+                    </div>`;
+                  }
                   return `
                   <button type="button" data-pick-opt="${idx}" class="min-h-[84px] p-4 rounded-3xl text-white font-black text-lg sm:text-xl shadow-lg border-b-[6px] active:border-b-0 active:translate-y-1.5 transition-all flex items-center gap-3 text-left ${colors[idx % 4]}">
-                    <span class="w-11 h-11 rounded-2xl bg-white/25 flex items-center justify-center text-2xl shrink-0">${["A", "B", "C", "D"][idx] || idx + 1}</span>
-                    ${optImgEl}
+                    <span class="w-11 h-11 rounded-2xl bg-white/25 flex items-center justify-center text-2xl shrink-0">${letter}</span>
                     <span class="leading-tight">${escapeHtml(opt)}</span>
                   </button>`;
                 })
@@ -5150,22 +5393,22 @@
         }
 
         stageHtml = `
-          <div id="student-active-stage" class="flex-1 flex flex-col gap-4">
-            <div class="bg-white/95 rounded-2xl p-3 shadow border border-amber-200">
-              <div class="flex items-center justify-between text-sm font-black mb-1.5">
+          <div id="student-active-stage" class="flex-1 flex flex-col gap-3">
+            <div class="bg-white/95 rounded-2xl px-3 py-2.5 shadow border border-amber-200">
+              <div class="flex items-center justify-between text-sm font-black mb-1">
                 <span class="text-amber-900">Câu ${r.currentQuestionIndex + 1} / ${r.totalQuestions}</span>
                 <span id="student-timer-text" class="${state.remainingSec <= 5 ? "text-rose-600 animate-pulse" : "text-sky-700"}">
                   ${r.status === "paused" ? "⏸️ Tạm dừng" : `⏱️ Còn ${state.remainingSec} giây`}
                 </span>
               </div>
-              <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
+              <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
                 <div id="student-timer-bar" class="h-full transition-all duration-300 ${state.remainingSec <= 5 ? "bg-rose-500" : "bg-emerald-500"}" style="width:${pct}%"></div>
               </div>
             </div>
 
-            <div class="bg-white/95 rounded-3xl p-5 sm:p-6 shadow-lg border-4 border-amber-200 text-center space-y-3">
+            <div class="bg-white/95 rounded-3xl p-3.5 sm:p-4 shadow-md border-4 border-amber-200 text-center space-y-2">
               ${mediaHtml}
-              <h3 class="text-xl sm:text-2xl font-black text-slate-900 leading-snug">${escapeHtml(qPub.text)}</h3>
+              <h3 class="text-lg sm:text-xl font-black text-slate-900 leading-snug">${escapeHtml(qPub.text)}</h3>
             </div>
 
             ${interactionHtml}
@@ -5221,24 +5464,50 @@
       }
 
       root.innerHTML = `
-        <main class="flex-1 flex flex-col p-3 sm:p-6 ${theme.wallBg}">
-          <div class="max-w-3xl w-full mx-auto flex-1 flex flex-col gap-4">
-            <div class="bg-white/95 rounded-2xl p-3 sm:p-4 shadow-md border-2 border-amber-200 flex items-center justify-between gap-3">
-              <div class="flex items-center gap-3">
-                ${renderStudentAvatarSVG(myPlayer?.avatarId || state.studentAvatar, "idle", "sm")}
-                <div>
-                  <div class="font-black text-slate-900 text-base sm:text-lg leading-tight">${escapeHtml(myPlayer?.name || state.studentName)}</div>
-                  <div class="text-xs font-bold text-slate-500">Lớp ${escapeHtml(myPlayer?.className || state.studentClass)} • Phòng #${escapeHtml(state.currentPin)}</div>
+        <main class="flex-1 flex flex-col p-3 sm:p-5 ${theme.wallBg}">
+          <div class="max-w-7xl w-full mx-auto flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            <!-- Khu vực chính của học sinh -->
+            <div class="lg:col-span-8 flex flex-col gap-4">
+              <div class="bg-white/95 rounded-2xl p-3 sm:p-4 shadow-md border-2 border-amber-200 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  ${renderStudentAvatarSVG(myPlayer?.avatarId || state.studentAvatar, "idle", "sm")}
+                  <div class="min-w-0">
+                    <div class="font-black text-slate-900 text-base sm:text-lg leading-tight truncate">${escapeHtml(myPlayer?.name || state.studentName)}</div>
+                    <div class="text-xs font-bold text-slate-500 flex flex-wrap items-center gap-1.5 mt-0.5">
+                      <span>Lớp ${escapeHtml(myPlayer?.className || state.studentClass)} • Phòng #${escapeHtml(state.currentPin)}</span>
+                      <span id="student-rank-badge" class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 font-black text-[11px]">Hạng #${myRank}/${Math.max(1, state.roomPlayers.length)}</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="text-right shrink-0">
+                  <div class="text-xs font-extrabold text-amber-700 uppercase">Điểm của em</div>
+                  <div id="student-score-val" class="text-2xl font-black text-amber-600">${myPlayer?.score || 0}</div>
                 </div>
               </div>
-              <div class="text-right">
-                <div class="text-xs font-extrabold text-amber-700 uppercase">Điểm của em</div>
-                <div id="student-score-val" class="text-2xl font-black text-amber-600">${myPlayer?.score || 0}</div>
-              </div>
+              ${stageHtml}
             </div>
-            ${stageHtml}
+
+            <!-- Bảng thống kê điểm & thi đua bảng xếp hạng trực tiếp -->
+            <aside class="lg:col-span-4 lg:sticky lg:top-20">
+              <div id="student-live-leaderboard" class="bg-white/95 backdrop-blur rounded-3xl p-4 shadow-lg border-4 border-amber-300">
+                ${renderStudentLeaderboardInnerHTML()}
+              </div>
+            </aside>
           </div>
         </main>`;
+
+      // Zoom image buttons (stopPropagation so they never submit or select an answer)
+      root.querySelectorAll("[data-zoom-img]").forEach((el) => {
+        el.onclick = (e) => {
+          e.stopPropagation();
+          e.preventDefault();
+          sfx.click();
+          showStudentImageZoomModal(
+            el.getAttribute("data-zoom-img"),
+            el.getAttribute("data-zoom-caption") || "Xem phóng to hình ảnh"
+          );
+        };
+      });
 
       // Bindings for student answer inputs
       const btnShort = document.getElementById("btn-submit-short");
